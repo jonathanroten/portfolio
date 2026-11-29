@@ -87,6 +87,7 @@ const sizes = [
         emphasis="tertiary"
         label="Play slideshow"
         pressed={true}
+        element="button"
         class="pointer-on"
         data-trail-toggle
       />
@@ -146,7 +147,7 @@ const sizes = [
 
     const scope = trail.closest<HTMLElement>(".section") ?? trail;
     const nav = scope.matches("main > :first-child")
-      ? document.querySelector<HTMLElement>(".nav_wrap:not(.overlap)")
+      ? document.querySelector<HTMLElement>(".nav_wrap:not(.nav-overlap)")
       : null;
     const total = items.length;
 

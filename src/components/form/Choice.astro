@@ -171,20 +171,20 @@ const textStyle = size === "large" ? "text-style-main" : "text-style-small";
         --_mark-chosen: var(--text);
         --_edge: transparent;
         --_ink: var(--background);
-        width: 2.75em;
-        height: 1.5em;
+        width: calc(var(--space-4) * 2);
+        height: var(--space-4);
         border-width: var(--border-width);
         border-radius: var(--radius-round);
         place-items: center start;
-        padding: 0.15em;
+        padding: calc(var(--space-1) / 2);
       }
       & .form-choice_dot {
         display: none;
       }
       & .form-choice_mark::after {
         content: "";
-        width: 1.1em;
-        height: 1.1em;
+        width: var(--space-3);
+        height: var(--space-3);
         border-radius: var(--radius-round);
         background-color: var(--text);
         transition:
