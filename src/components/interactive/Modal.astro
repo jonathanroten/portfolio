@@ -148,6 +148,10 @@ if (import.meta.env.DEV && render && content && !id) {
         display var(--_leaving) allow-discrete,
         overlay var(--_leaving) allow-discrete;
 
+      &:focus-visible {
+        outline: none;
+      }
+
       &[open] {
         display: flex;
         transition:

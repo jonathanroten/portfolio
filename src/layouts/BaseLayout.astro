@@ -63,7 +63,13 @@ const {
     {footer === "minimal" && (
       <FooterMinimal hint={footerHint} compactHint={footerCompactHint} />
     )}
-    <Modal id="talk" label="Say hello" variant="side-panel" class="theme-brand">
+    <Modal
+      id="talk"
+      label="Say hello"
+      variant="side-panel"
+      class="theme-brand"
+      autofocus
+    >
       <ContactModal />
     </Modal>
     <Cursor />
