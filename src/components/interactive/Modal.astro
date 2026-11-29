@@ -49,6 +49,7 @@ if (import.meta.env.DEV && render && content && !id) {
   >
     <div class="modal_content">
       <Button
+        element="button"
         class="modal_close"
         variant="close"
         emphasis="tertiary"
@@ -146,6 +147,10 @@ if (import.meta.env.DEV && render && content && !id) {
       transition:
         display var(--_leaving) allow-discrete,
         overlay var(--_leaving) allow-discrete;
+
+      &:focus-visible {
+        outline: none;
+      }
 
       &[open] {
         display: flex;

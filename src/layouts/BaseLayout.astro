@@ -20,7 +20,7 @@ type Props = SeoProps & {
    * first section starts underneath it. Give that section
    * `paddingTop="navoverlap"` to clear the bar.
    */
-  overlap?: boolean;
+  navOverlap?: boolean;
   /**
    * Footer under the page. `minimal` is a slim strip fixed to the bottom for
    * full-bleed pages. `none` ends the page on its last section.
@@ -36,11 +36,12 @@ type Props = SeoProps & {
 
 const {
   theme = "inherit",
-  overlap = false,
+  navOverlap = false,
   footer = "full",
   footerHint,
   footerCompactHint,
   smoothScroll = false,
+  schemaType = "WebPage",
   ...seo
 } = Astro.props;
 ---
@@ -48,13 +49,13 @@ const {
 <!doctype html>
 <html lang="en" class:list={[theme !== "inherit" && `theme-${theme}`]}>
   <head>
-    <BaseHead {...seo} />
+    <BaseHead {...seo} schemaType={schemaType} />
     <PageTransition />
     <slot name="head" />
   </head>
   <body>
     <SkipLink />
-    <Nav overlap={overlap} />
+    <Nav navOverlap={navOverlap} />
     <main id="main" tabindex="-1">
       <slot />
     </main>
@@ -62,7 +63,13 @@ const {
     {footer === "minimal" && (
       <FooterMinimal hint={footerHint} compactHint={footerCompactHint} />
     )}
-    <Modal id="talk" label="Say hello" variant="side-panel" class="theme-brand">
+    <Modal
+      id="talk"
+      label="Say hello"
+      variant="side-panel"
+      class="theme-brand"
+      autofocus
+    >
       <ContactModal />
     </Modal>
     <Cursor />
