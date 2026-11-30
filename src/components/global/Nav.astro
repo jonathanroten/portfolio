@@ -152,12 +152,20 @@ const { render = true, navOverlap = false } = Astro.props;
       setInert(open);
     };
 
+    const opensDialog = (link: HTMLAnchorElement) =>
+      link.matches('[href^="#"]') &&
+      document.getElementById(link.hash.slice(1)) instanceof HTMLDialogElement;
+
     toggle.addEventListener("click", () => {
       setOpen(toggle.getAttribute("aria-expanded") !== "true");
     });
 
     nav.querySelectorAll("a").forEach((link) => {
       link.addEventListener("click", (event) => {
+        if (nav.classList.contains("open") && opensDialog(link)) {
+          setInert(false);
+          return;
+        }
         const sameTab =
           nav.classList.contains("open") &&
           event.button === 0 &&
@@ -169,6 +177,13 @@ const { render = true, navOverlap = false } = Astro.props;
         event.preventDefault();
         settled(menu).then(() => location.assign(link.href));
       });
+    });
+
+    document.addEventListener("modal-open", (event) => {
+      if (!nav.classList.contains("open")) return;
+      if (event.target instanceof Element) {
+        settled(event.target).then(() => setOpen(false));
+      }
     });
 
     document.addEventListener("keydown", (event) => {
