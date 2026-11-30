@@ -217,7 +217,7 @@ if (import.meta.env.DEV && render && content && !id) {
         --_panel: 28rem;
         --_duration: var(--open-duration-slower);
         --_ease: var(--open-ease-smooth);
-        --_leaving: calc(var(--_duration) * 0.4);
+        --_leaving: var(--close-duration-smooth);
         --_leaving-ease: var(--close-ease-smooth);
         --_from: var(--_panel) 0;
         --_close-inset: var(--space-2);

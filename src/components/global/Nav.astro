@@ -106,11 +106,8 @@ const { render = true, navOverlap = false } = Astro.props;
       display: none;
     }
     .nav_menu {
-      grid-template-rows: 1fr;
       visibility: visible;
-    }
-    .nav_menu_inner {
-      opacity: 1;
+      translate: none;
     }
   </style>
 </noscript>
@@ -121,20 +118,43 @@ const { render = true, navOverlap = false } = Astro.props;
   const desktopQuery = window.matchMedia("(width >= 48rem)");
 
   if (nav && toggle) {
+    const menu = nav.querySelector<HTMLElement>(".nav_menu");
+
+    const settled = (element: Element | null) =>
+      Promise.allSettled(
+        (element?.getAnimations({ subtree: true }) ?? [])
+          .filter((animation) => animation instanceof CSSTransition)
+          .map((animation) => animation.finished),
+      );
+
+    const setInert = (inert: boolean) => {
+      for (const el of document.body.children) {
+        if (el instanceof HTMLElement && !el.contains(nav)) el.inert = inert;
+      }
+    };
+
     const setOpen = (open: boolean) => {
       nav.classList.toggle("open", open);
       nav.classList.toggle("theme-brand", open);
-      toggle.setAttribute("aria-expanded", String(open));
-      for (const el of document.body.children) {
-        if (el instanceof HTMLElement && !el.contains(nav)) el.inert = open;
+      if (open) {
+        nav.classList.remove("closing");
+        menu?.classList.add("theme-brand");
+      } else {
+        nav.classList.add("closing");
+        settled(menu).then(() => {
+          if (!nav.classList.contains("open")) {
+            nav.classList.remove("closing");
+            menu?.classList.remove("theme-brand");
+          }
+        });
       }
+      toggle.setAttribute("aria-expanded", String(open));
+      setInert(open);
     };
 
     toggle.addEventListener("click", () => {
       setOpen(toggle.getAttribute("aria-expanded") !== "true");
     });
-
-    const menu = nav.querySelector<HTMLElement>(".nav_menu");
 
     nav.querySelectorAll("a").forEach((link) => {
       link.addEventListener("click", (event) => {
@@ -145,13 +165,9 @@ const { render = true, navOverlap = false } = Astro.props;
           !link.target &&
           link.origin === location.origin;
         setOpen(false);
-        if (!sameTab || !menu) return;
+        if (!sameTab) return;
         event.preventDefault();
-        Promise.allSettled(
-          menu
-            .getAnimations({ subtree: true })
-            .map((animation) => animation.finished),
-        ).then(() => location.assign(link.href));
+        settled(menu).then(() => location.assign(link.href));
       });
     });
 
@@ -177,6 +193,8 @@ const { render = true, navOverlap = false } = Astro.props;
 <style is:global>
   @layer components {
     .nav_wrap {
+      --_duration: var(--close-duration-smooth);
+      --_ease: var(--close-ease-smooth);
       position: sticky;
       top: 0;
       z-index: 100;
@@ -185,11 +203,10 @@ const { render = true, navOverlap = false } = Astro.props;
       justify-content: center;
       padding-inline: var(--site-margin);
       padding-block: var(--nav-padding);
+      background-color: transparent;
       color: var(--text);
       pointer-events: none;
-      transition:
-        color var(--open-duration) var(--open-ease),
-        background-color var(--open-duration) var(--open-ease);
+      transition: color var(--_duration) var(--_ease);
       :root[data-page-leaving] & {
         view-transition-name: none;
       }
@@ -201,7 +218,8 @@ const { render = true, navOverlap = false } = Astro.props;
         }
       }
       &.open {
-        background-color: var(--background);
+        --_duration: var(--open-duration-slower);
+        --_ease: var(--open-ease-smooth);
         pointer-events: auto;
       }
     }
@@ -265,7 +283,7 @@ const { render = true, navOverlap = false } = Astro.props;
         inset-inline: 0;
         height: var(--border-width-medium);
         background-color: currentcolor;
-        transition: transform var(--open-duration) var(--open-ease);
+        transition: transform var(--_duration) var(--_ease);
       }
       &::before {
         top: 0;
@@ -285,21 +303,22 @@ const { render = true, navOverlap = false } = Astro.props;
 
     .nav_menu {
       position: fixed;
-      top: var(--nav-total-height);
-      inset-inline: 0;
+      inset: 0 0 auto;
+      z-index: -1;
       display: grid;
-      grid-template-rows: 0fr;
+      grid-template-rows: 1fr;
       visibility: hidden;
-      max-height: calc(100dvh - var(--nav-total-height));
+      max-height: 100dvh;
+      padding-top: var(--nav-total-height);
       overflow: clip;
       background-color: var(--background);
-      transition:
-        grid-template-rows var(--open-duration) var(--open-ease),
-        visibility var(--open-duration) var(--open-ease),
-        background-color var(--open-duration) var(--open-ease);
-      .nav_wrap.open & {
-        grid-template-rows: 1fr;
+      translate: 100% 0;
+      transition: translate var(--_duration) var(--_ease);
+      .nav_wrap:is(.open, .closing) & {
         visibility: visible;
+      }
+      .nav_wrap.open & {
+        translate: 0 0;
       }
     }
 
@@ -307,11 +326,6 @@ const { render = true, navOverlap = false } = Astro.props;
       overflow-x: hidden;
       overflow-y: auto;
       overscroll-behavior: contain;
-      opacity: 0;
-      transition: opacity var(--open-duration) var(--open-ease);
-      .nav_wrap.open & {
-        opacity: 1;
-      }
     }
 
     .nav_menu_content {
@@ -400,13 +414,14 @@ const { render = true, navOverlap = false } = Astro.props;
         position: static;
         display: block;
         visibility: visible;
+        padding-top: 0;
         overflow: visible;
         background-color: transparent;
+        translate: none;
       }
 
       .nav_menu_inner {
         overflow: visible;
-        opacity: 1;
       }
 
       .nav_menu_content {
