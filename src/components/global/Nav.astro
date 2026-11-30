@@ -120,6 +120,11 @@ const { render = true, navOverlap = false } = Astro.props;
   if (nav && toggle) {
     const menu = nav.querySelector<HTMLElement>(".nav_menu");
 
+    /**
+     * Resolves once every CSS transition on the element and its children has
+     * finished. Modal.astro's `close` waits the same way; it stays a copy on
+     * purpose so Lumos's Modal needs no extra import. Change both together.
+     */
     const settled = (element: Element | null) =>
       Promise.allSettled(
         (element?.getAnimations({ subtree: true }) ?? [])

@@ -79,6 +79,12 @@ if (import.meta.env.DEV && render && content && !id) {
       modal.dispatchEvent(new CustomEvent("modal-open", { bubbles: true }));
     };
 
+    /**
+     * Closes the dialog, waiting for its exit transitions in browsers that
+     * can't animate out of the top layer. The wait matches Nav.astro's
+     * `settled`; it stays a copy on purpose so this Lumos file needs no extra
+     * import. Change both together.
+     */
     const close = () => {
       if (!modal.open || modal.hasAttribute("data-closing")) return;
       if (exitsInTopLayer) {
