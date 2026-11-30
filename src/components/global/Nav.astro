@@ -346,7 +346,12 @@ const { render = true, navOverlap = false } = Astro.props;
       display: flex;
       flex-direction: column;
       min-height: calc(100dvh - var(--nav-total-height));
-      padding: 0 var(--site-margin) var(--space-6);
+      padding: 0 var(--site-margin)
+        clamp(
+          var(--site-margin),
+          var(--site-margin) + (100dvh - 100svh),
+          var(--space-6)
+        );
       &::after {
         content: "";
         flex: 1 0 0;
