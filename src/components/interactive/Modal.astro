@@ -304,6 +304,9 @@ if (import.meta.env.DEV && render && content && !id) {
       transition: translate var(--_leaving) var(--_leaving-ease);
 
       .modal_wrap.side-panel & {
+        min-height: 100%;
+        display: flex;
+        flex-direction: column;
         padding-bottom: var(--_gutter);
       }
 
