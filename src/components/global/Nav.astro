@@ -352,11 +352,6 @@ const { render = true, navOverlap = false } = Astro.props;
           var(--site-margin) + (100dvh - 100svh),
           var(--space-6)
         );
-      &::after {
-        content: "";
-        flex: 1 0 0;
-        min-height: var(--space-6);
-      }
     }
 
     .nav_links {
@@ -411,11 +406,12 @@ const { render = true, navOverlap = false } = Astro.props;
     }
 
     .nav_meta {
-      order: 1;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       gap: var(--space-2);
+      margin-top: auto;
+      padding-top: var(--space-6);
     }
 
     :root:has(.nav_wrap.open) {
@@ -453,9 +449,6 @@ const { render = true, navOverlap = false } = Astro.props;
       .nav_menu_content {
         min-height: 0;
         padding: 0;
-        &::after {
-          display: none;
-        }
       }
 
       .nav_links {
