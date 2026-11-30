@@ -269,14 +269,13 @@ const { render = true, navOverlap = false } = Astro.props;
 
     .nav_toggle {
       --_size: 2.75rem;
-      --_icon-width: 1.5rem;
       --_bar-gap: 0.5rem;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       min-width: var(--_size);
       min-height: 100%;
-      margin-right: calc((var(--_size) - var(--_icon-width)) / -2);
+      margin-right: calc((var(--_size) - var(--nav-icon-width)) / -2);
       color: inherit;
       border-radius: var(--radius-small);
       @media (hover: hover) {
@@ -289,7 +288,7 @@ const { render = true, navOverlap = false } = Astro.props;
     .nav_toggle_icon {
       position: relative;
       display: block;
-      width: var(--_icon-width);
+      width: var(--nav-icon-width);
       height: calc(var(--_bar-gap) + var(--border-width-medium));
       &::before,
       &::after {

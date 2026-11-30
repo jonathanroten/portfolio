@@ -225,6 +225,29 @@ if (import.meta.env.DEV && render && content && !id) {
         padding: 0;
         align-items: stretch;
         justify-content: end;
+
+        @media (width < 48rem) {
+          --_gutter: var(--site-margin);
+
+          & .modal_content {
+            opacity: 1;
+          }
+
+          @starting-style {
+            &[open] .modal_content {
+              opacity: 1;
+            }
+          }
+
+          & .modal_close {
+            top: calc(var(--nav-padding) + var(--nav-height) / 2);
+            inset-inline-end: calc(
+              var(--site-margin) + var(--nav-icon-width) / 2
+            );
+            translate: 50% -50%;
+            font-size: calc(var(--nav-icon-width) * 0.8125);
+          }
+        }
       }
 
       &.full-screen {
