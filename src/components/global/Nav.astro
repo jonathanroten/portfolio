@@ -77,20 +77,20 @@ const { render = true, navOverlap = false } = Astro.props;
               <Paragraph variant="h6" maxWidth={60} class="text-wrap-pretty">
                 {description.text}
               </Paragraph>
-              <div class="nav_meta">
-                <span class="text-style-h6">
-                  <LiveClock
-                    format={{
-                      month: "long",
-                      day: "2-digit",
-                      year: "numeric",
-                    }}
-                  />
-                </span>
-                <span class="text-style-h6">
-                  <LiveClock />
-                </span>
-              </div>
+            </div>
+            <div class="nav_meta">
+              <span class="text-style-h6">
+                <LiveClock
+                  format={{
+                    month: "long",
+                    day: "2-digit",
+                    year: "numeric",
+                  }}
+                />
+              </span>
+              <span class="text-style-h6">
+                <LiveClock />
+              </span>
             </div>
           </div>
         </div>
@@ -347,6 +347,12 @@ const { render = true, navOverlap = false } = Astro.props;
       flex-direction: column;
       min-height: calc(100dvh - var(--nav-total-height));
       padding: 0 var(--site-margin) var(--site-margin);
+      &::after {
+        content: "";
+        flex: 1 0 0;
+        min-height: var(--space-6);
+        max-height: var(--section-space-large);
+      }
     }
 
     .nav_links {
@@ -354,7 +360,7 @@ const { render = true, navOverlap = false } = Astro.props;
       display: flex;
       flex-direction: column;
       margin-top: auto;
-      padding-top: var(--space-6);
+      padding-top: var(--space-5);
       & > li {
         border-bottom: var(--border-width) solid var(--border);
       }
@@ -391,19 +397,23 @@ const { render = true, navOverlap = false } = Astro.props;
       rotate: -45deg;
     }
 
-    .nav_details {
+    .nav_details,
+    .nav_meta {
       --h6-line-height: 1.75;
+    }
+
+    .nav_details {
       margin-top: auto;
       padding-top: var(--space-6);
       border-top: var(--border-width) solid var(--border);
     }
 
     .nav_meta {
+      order: 1;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       gap: var(--space-2);
-      padding-top: var(--section-space-large);
     }
 
     :root:has(.nav_wrap.open) {
@@ -441,6 +451,9 @@ const { render = true, navOverlap = false } = Astro.props;
       .nav_menu_content {
         min-height: 0;
         padding: 0;
+        &::after {
+          display: none;
+        }
       }
 
       .nav_links {
@@ -481,7 +494,8 @@ const { render = true, navOverlap = false } = Astro.props;
       }
 
       .nav_socials,
-      .nav_details {
+      .nav_details,
+      .nav_meta {
         display: none;
       }
     }
