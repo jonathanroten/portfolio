@@ -426,6 +426,7 @@
 /* Reset & base */
 html {
   overflow-anchor: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 *,
