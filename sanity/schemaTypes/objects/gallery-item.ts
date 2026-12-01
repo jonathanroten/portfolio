@@ -13,20 +13,43 @@ import {GalleryItemPreview} from '../components/GalleryItemPreview'
  * The shapes of the gallery's frames. An item's ratio picks both its crop and the frames it fills.
  * `minWidth` is the widest the site shows that ratio (`SIZES` in GalleryInfinite), so the smallest
  * upload that stays sharp. `clip` is the size of the device screen in the still, so the size a clip
- * must be (`devices` in GalleryInfinite). `shape` (width over height) and `minHeight` follow from
- * `value` and `minWidth`.
+ * must be (`devices` in GalleryInfinite); only a ratio with a `clip` takes a video. `shape` (width
+ * over height) and `minHeight` follow from `value` and `minWidth`.
  */
 const aspectRatios = [
   {title: 'Square (1:1)', value: '1:1', minWidth: 1200},
   {title: 'Wide (16:9)', value: '16:9', minWidth: 1800, clip: {width: 1920, height: 1008}},
-  {title: 'Tall (3:4)', value: '3:4', minWidth: 1200, clip: {width: 720, height: 1560}},
+  {title: 'Tall (3:4)', value: '3:4', minWidth: 1200},
 ].map((frame) => {
   const [across, down] = frame.value.split(':').map(Number)
   const shape = across / down
   return {...frame, shape, minHeight: Math.ceil(frame.minWidth / shape)}
 })
 
-type GalleryItemValue = ImageValue & {aspectRatio?: string; video?: FileValue}
+/** The frame for an item's ratio, or `undefined` before one is picked. */
+const frameOf = (ratio?: string) => aspectRatios.find(({value}) => value === ratio)
+
+/** Website services by Studio title. Their IDs keep the name each was created with. */
+const websiteServices: Record<string, string> = {
+  'Website Design': 'service-interactive-design',
+  'Website Development': 'service-front-end-development',
+}
+
+type ServiceRef = {_ref?: string}
+
+/** Whether an item's services include one of the `websiteServices`. */
+const isWebsite = (services?: ServiceRef[]) =>
+  !!services?.some(({_ref}) => _ref && Object.values(websiteServices).includes(_ref))
+
+/** Whether an item is a website piece with a ratio that has a screen, so can have a video. */
+const takesVideo = (item?: {aspectRatio?: string; services?: ServiceRef[]}) =>
+  !!frameOf(item?.aspectRatio)?.clip && isWebsite(item?.services)
+
+type GalleryItemValue = ImageValue & {
+  aspectRatio?: string
+  services?: ServiceRef[]
+  video?: FileValue
+}
 
 /** Cloudflare's largest static file. A bigger clip fails the site's deploy. */
 const clipLimit = 25 * 1024 * 1024
@@ -92,7 +115,7 @@ const clipFrame = (url: string) => {
 
 /** The item's frame, still size and crop insets, or `null` before an image and ratio are set. */
 const measure = (item?: GalleryItemValue) => {
-  const frame = aspectRatios.find(({value}) => value === item?.aspectRatio)
+  const frame = frameOf(item?.aspectRatio)
   if (!item?.asset?._ref || !frame) return null
   const {width, height} = getImageDimensions(item.asset._ref)
   const {top = 0, bottom = 0, left = 0, right = 0} = item.crop ?? {}
@@ -146,9 +169,9 @@ export const galleryItem = defineType({
     defineField({
       name: 'video',
       type: 'file',
-      description: `Optional. A loop of the screen only, played over the still when it's selected. MP4 (H.264), no sound, under 3 MB. Sizes, matching the screen in the still: ${clipSizes}`,
+      description: `Optional. A loop of the screen only, played over the still when it's selected. MP4 (H.264), no sound, under 3 MB. Size, matching the screen in the still: ${clipSizes}`,
       options: {accept: 'video/mp4'},
-      hidden: ({parent, value}) => !value && parent?.aspectRatio === '1:1',
+      hidden: ({parent, value}) => !value && !takesVideo(parent),
       validation: (rule) => [
         rule.custom<FileValue>(async (clip, context) => {
           const ref = clip?.asset?._ref
@@ -176,9 +199,17 @@ export const galleryItem = defineType({
   validation: (rule) => [
     rule.custom<GalleryItemValue>((item) => {
       if (!item?.video?.asset) return true
-      if (item.aspectRatio === '1:1') {
+      const ratio = frameOf(item.aspectRatio)
+      if (ratio && !ratio.clip) {
         return {
-          message: 'Square has no screen, so the video never plays. Remove it.',
+          message: `${ratio.title} has no screen, so the video never plays. Remove it.`,
+          path: ['video'],
+        }
+      }
+      if (ratio && !takesVideo(item)) {
+        return {
+          message:
+            'Only Website Design and Website Development pieces have a video. Add one under Services, or remove the video.',
           path: ['video'],
         }
       }
@@ -192,7 +223,7 @@ export const galleryItem = defineType({
     rule
       .custom<GalleryItemValue>(async (item, context) => {
         const ref = item?.video?.asset?._ref
-        const clip = aspectRatios.find(({value}) => value === item?.aspectRatio)?.clip
+        const clip = frameOf(item?.aspectRatio)?.clip
         if (!ref || !clip || context.environment !== 'studio') return true
         const asset = await clipAsset(ref, context)
         if (!asset) return true
