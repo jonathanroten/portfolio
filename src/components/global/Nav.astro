@@ -118,19 +118,18 @@ const { render = true, navOverlap = false } = Astro.props;
 <script>
   const nav = document.querySelector<HTMLElement>(".nav_wrap");
   const toggle = nav?.querySelector<HTMLButtonElement>(".nav_toggle");
-  const desktopQuery = window.matchMedia("(width >= 48rem)");
+  const menu = nav?.querySelector<HTMLElement>(".nav_menu");
 
-  if (nav && toggle) {
-    const menu = nav.querySelector<HTMLElement>(".nav_menu");
-
+  if (nav && toggle && menu) {
     /**
      * Resolves once every CSS transition on the element and its children has
      * finished. Modal.astro's `close` waits the same way; it stays a copy on
      * purpose so Lumos's Modal needs no extra import. Change both together.
      */
-    const settled = (element: Element | null) =>
+    const settled = (element: Element) =>
       Promise.allSettled(
-        (element?.getAnimations({ subtree: true }) ?? [])
+        element
+          .getAnimations({ subtree: true })
           .filter((animation) => animation instanceof CSSTransition)
           .map((animation) => animation.finished),
       );
@@ -145,11 +144,11 @@ const { render = true, navOverlap = false } = Astro.props;
       nav.classList.toggle("open", open);
       nav.classList.toggle("theme-brand", open);
       if (open) {
-        menu?.classList.add("theme-brand");
+        menu.classList.add("theme-brand");
       } else {
         settled(menu).then(() => {
           if (!nav.classList.contains("open")) {
-            menu?.classList.remove("theme-brand");
+            menu.classList.remove("theme-brand");
           }
         });
       }
@@ -167,12 +166,12 @@ const { render = true, navOverlap = false } = Astro.props;
 
     nav.querySelectorAll("a").forEach((link) => {
       link.addEventListener("click", (event) => {
-        if (nav.classList.contains("open") && opensDialog(link)) {
+        if (!nav.classList.contains("open")) return;
+        if (opensDialog(link)) {
           setInert(false);
           return;
         }
         const sameTab =
-          nav.classList.contains("open") &&
           event.button === 0 &&
           !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) &&
           !link.target &&
@@ -204,9 +203,11 @@ const { render = true, navOverlap = false } = Astro.props;
       if (!nav.contains(target)) setOpen(false);
     });
 
-    desktopQuery.addEventListener("change", (event) => {
-      if (event.matches) setOpen(false);
-    });
+    window
+      .matchMedia("(width >= 48rem)")
+      .addEventListener("change", (event) => {
+        if (event.matches) setOpen(false);
+      });
   }
 </script>
 
