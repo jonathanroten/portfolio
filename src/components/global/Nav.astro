@@ -226,7 +226,9 @@ const { render = true, navOverlap = false } = Astro.props;
       background-color: transparent;
       color: var(--text);
       pointer-events: none;
-      transition: color var(--_duration) var(--_ease);
+      transition:
+        color var(--_duration) var(--_ease),
+        background-color var(--_duration) var(--_ease);
       :root[data-page-leaving] & {
         view-transition-name: none;
       }
@@ -240,6 +242,7 @@ const { render = true, navOverlap = false } = Astro.props;
       &.open {
         --_duration: var(--open-duration-slower);
         --_ease: var(--open-ease-smooth);
+        background-color: var(--background);
         pointer-events: auto;
       }
     }
@@ -322,13 +325,11 @@ const { render = true, navOverlap = false } = Astro.props;
 
     .nav_menu {
       position: fixed;
-      inset: 0 0 auto;
-      z-index: -1;
+      inset: var(--nav-total-height) 0 auto;
       display: grid;
       grid-template-rows: 1fr;
       visibility: hidden;
-      max-height: 100dvh;
-      padding-top: var(--nav-total-height);
+      max-height: calc(100dvh - var(--nav-total-height));
       overflow: clip;
       background-color: var(--background);
       translate: 100% 0;
@@ -441,7 +442,6 @@ const { render = true, navOverlap = false } = Astro.props;
         position: static;
         display: block;
         visibility: visible;
-        padding-top: 0;
         overflow: visible;
         background-color: transparent;
         translate: none;
