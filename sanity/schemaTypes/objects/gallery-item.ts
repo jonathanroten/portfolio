@@ -7,6 +7,7 @@ import {
   type ValidationContext,
 } from 'sanity'
 import {getImageDimensions} from '@sanity/asset-utils'
+import {GalleryItemInput} from '../components/GalleryItemInput'
 import {GalleryItemPreview} from '../components/GalleryItemPreview'
 import {OrientationInput} from '../components/OrientationInput'
 import {
@@ -114,7 +115,7 @@ export const galleryItem = defineType({
   title: 'Gallery Item',
   type: 'image',
   options: {hotspot: true},
-  components: {preview: GalleryItemPreview},
+  components: {input: GalleryItemInput, preview: GalleryItemPreview},
   fields: [
     defineField({
       name: 'services',
