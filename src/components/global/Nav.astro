@@ -107,7 +107,10 @@ const { render = true, navOverlap = false } = Astro.props;
     }
     .nav_menu {
       visibility: visible;
-      translate: none;
+      background-color: var(--background);
+    }
+    .nav_menu_inner {
+      opacity: 1;
     }
   </style>
 </noscript>
@@ -331,14 +334,13 @@ const { render = true, navOverlap = false } = Astro.props;
       visibility: hidden;
       max-height: calc(100dvh - var(--nav-total-height));
       overflow: clip;
-      background-color: var(--background);
-      translate: 100% 0;
-      transition: translate var(--_duration) var(--_ease);
+      background-color: transparent;
+      transition: background-color var(--_duration) var(--_ease);
       .nav_wrap:is(.open, .closing) & {
         visibility: visible;
       }
       .nav_wrap.open & {
-        translate: 0 0;
+        background-color: var(--background);
       }
     }
 
@@ -346,6 +348,11 @@ const { render = true, navOverlap = false } = Astro.props;
       overflow-x: hidden;
       overflow-y: auto;
       overscroll-behavior: contain;
+      opacity: 0;
+      transition: opacity var(--_duration) var(--_ease);
+      .nav_wrap.open & {
+        opacity: 1;
+      }
     }
 
     .nav_menu_content {
@@ -444,11 +451,11 @@ const { render = true, navOverlap = false } = Astro.props;
         visibility: visible;
         overflow: visible;
         background-color: transparent;
-        translate: none;
       }
 
       .nav_menu_inner {
         overflow: visible;
+        opacity: 1;
       }
 
       .nav_menu_content {
