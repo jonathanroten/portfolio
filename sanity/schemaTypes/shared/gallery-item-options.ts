@@ -35,17 +35,17 @@ export const deviceList = aspectRatios
   .filter(({device}) => device)
   .map(({device, value}) => ({title: `${device} (${value})`, value}))
 
-/** Website services by Studio title. Their IDs keep the name each was created with. */
-const websiteServices: Record<string, string> = {
-  'Website Design': 'service-interactive-design',
-  'Website Development': 'service-front-end-development',
-}
+/**
+ * The Project Type choices. A website piece picks a device size and can have a video; anything
+ * else, or no choice yet, is not one. Titles can change freely, since only the values are stored.
+ */
+export const projectTypes = [
+  {title: 'Website', value: 'website'},
+  {title: 'Brand & Print', value: 'image'},
+]
 
-/** The website services' titles as one phrase, for Studio messages. */
-export const websiteServiceNames = Object.keys(websiteServices).join(' and ')
+/** The Project Type title of website pieces, for Studio messages. */
+export const websiteTitle = projectTypes[0].title
 
-export type ServiceRef = {_ref?: string}
-
-/** Whether an item's services include one of the `websiteServices`. */
-export const isWebsite = (services?: ServiceRef[]) =>
-  !!services?.some(({_ref}) => _ref && Object.values(websiteServices).includes(_ref))
+/** Whether an item's Project Type makes it a website piece. */
+export const isWebsite = (projectType?: string) => projectType === projectTypes[0].value

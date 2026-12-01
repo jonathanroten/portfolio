@@ -14,19 +14,19 @@ import {
   deviceList,
   frameOf,
   isWebsite,
-  type ServiceRef,
-  websiteServiceNames,
+  projectTypes,
+  websiteTitle,
 } from '../shared/gallery-item-options'
 
 /** Whether an item is a website piece with a ratio that has a screen, so can have a video. */
-const takesVideo = (item?: {aspectRatio?: string; services?: ServiceRef[]}) =>
-  !!frameOf(item?.aspectRatio)?.clip && isWebsite(item?.services)
+const takesVideo = (item?: {aspectRatio?: string; projectType?: string}) =>
+  !!frameOf(item?.aspectRatio)?.clip && isWebsite(item?.projectType)
 
 const deviceTitles = deviceList.map(({title}) => title).join(' or ')
 
 type GalleryItemValue = ImageValue & {
+  projectType?: string
   aspectRatio?: string
-  services?: ServiceRef[]
   video?: FileValue
 }
 
@@ -123,18 +123,17 @@ export const galleryItem = defineType({
   components: {preview: GalleryItemPreview},
   fields: [
     defineField({
-      name: 'services',
-      title: 'Project Type',
-      type: 'array',
-      description: 'Shown under image.',
-      of: [defineArrayMember({type: 'reference', to: [{type: 'service'}]})],
-      validation: (rule) => rule.required().unique(),
+      name: 'projectType',
+      type: 'string',
+      description: `${websiteTitle} pieces get Desktop sizing and can have a video.`,
+      options: {list: projectTypes, layout: 'radio', direction: 'horizontal'},
+      initialValue: projectTypes[1].value,
     }),
     defineField({
       name: 'aspectRatio',
       title: 'Image Orientation',
       type: 'string',
-      description: `Minimum sizes: ${minSizes}. ${websiteServiceNames} pieces: ${pieceSizes}`,
+      description: `Minimum sizes: ${minSizes}. ${websiteTitle} pieces: ${pieceSizes}`,
       options: {
         list: aspectRatios.map(({title, value}) => ({title, value})),
         layout: 'radio',
@@ -145,12 +144,19 @@ export const galleryItem = defineType({
       validation: (rule) => [
         rule.required(),
         rule.custom<string>((ratio, context) =>
-          isWebsite((context.parent as GalleryItemValue | undefined)?.services) &&
+          isWebsite((context.parent as GalleryItemValue | undefined)?.projectType) &&
           !deviceList.some(({value}) => value === ratio)
-            ? `Pick ${deviceTitles}. ${websiteServiceNames} pieces use device sizes.`
+            ? `Pick ${deviceTitles}. ${websiteTitle} pieces use device sizes.`
             : true,
         ),
       ],
+    }),
+    defineField({
+      name: 'services',
+      type: 'array',
+      description: 'Shown under image.',
+      of: [defineArrayMember({type: 'reference', to: [{type: 'service'}]})],
+      validation: (rule) => rule.required().unique(),
     }),
     defineField({
       name: 'alt',
@@ -202,7 +208,7 @@ export const galleryItem = defineType({
       }
       if (orientation && !takesVideo(item)) {
         return {
-          message: `Only ${websiteServiceNames} pieces have a video. Add one under Project Type, or remove the video.`,
+          message: `Only ${websiteTitle} pieces have a video. Pick ${websiteTitle} under Project Type, or remove the video.`,
           path: ['video'],
         }
       }
