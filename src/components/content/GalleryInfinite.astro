@@ -125,7 +125,6 @@ const images: GalleryImage[] = items.map((item) => {
       wide: {
         width: 1920,
         height: 1080,
-        body: { x: 0, y: 0, w: 1920, h: 1080 },
         screen: { x: 0, y: 72, w: 1920, h: 1008 },
         radius: { top: 0, bottom: 16 },
       },
@@ -780,20 +779,6 @@ const images: GalleryImage[] = items.map((item) => {
       video.load();
     };
 
-    const alignCaption = (device?: Device) => {
-      const { width = 1, height = 1 } = device ?? {};
-      const { x = 0, y = 0, w = width, h = height } = device?.body ?? {};
-      focusBox?.style.setProperty("--_body-left", percent(x, width));
-      focusBox?.style.setProperty(
-        "--_body-right",
-        percent(width - x - w, width),
-      );
-      focusBox?.style.setProperty(
-        "--_body-bottom",
-        percent(height - y - h, height),
-      );
-    };
-
     const loadVideo = (src: string, device: Device) => {
       if (!video || calm.matches) return;
       const { width, height, screen, radius } = device;
@@ -846,7 +831,6 @@ const images: GalleryImage[] = items.map((item) => {
       if (caption.index)
         caption.index.textContent = String(index + 1).padStart(2, "0");
       if (caption.service) caption.service.textContent = services.join("\n");
-      alignCaption(device);
       syncFocus();
       stacked += 1;
       stacking.set(slot, stacked);
@@ -1173,9 +1157,6 @@ const images: GalleryImage[] = items.map((item) => {
     }
 
     .gallery-infinite_focus {
-      --_body-left: 0%;
-      --_body-right: 0%;
-      --_body-bottom: 0%;
       position: absolute;
       top: 50%;
       left: 50%;
@@ -1208,8 +1189,8 @@ const images: GalleryImage[] = items.map((item) => {
 
     .gallery-infinite_details {
       position: absolute;
-      top: calc(100% - var(--_body-bottom));
-      inset-inline: var(--_body-left) var(--_body-right);
+      top: 100%;
+      inset-inline: 0;
       display: flex;
       justify-content: space-between;
       align-items: start;

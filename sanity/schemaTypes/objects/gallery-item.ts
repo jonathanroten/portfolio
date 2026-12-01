@@ -13,10 +13,10 @@ import {OrientationInput} from '../components/OrientationInput'
 import {
   aspectRatios,
   deviceList,
-  deviceRatios,
   frameOf,
   isWebsite,
   type ServiceRef,
+  websiteServiceNames,
 } from '../shared/gallery-item-options'
 
 /** Whether an item is a website piece with a ratio that has a screen, so can have a video. */
@@ -141,8 +141,8 @@ export const galleryItem = defineType({
         rule.required(),
         rule.custom<string>((ratio, context) =>
           isWebsite((context.parent as GalleryItemValue | undefined)?.services) &&
-          !deviceRatios.some(({value}) => value === ratio)
-            ? `Pick ${deviceTitles}. Website Design and Website Development pieces use device sizes.`
+          !deviceList.some(({value}) => value === ratio)
+            ? `Pick ${deviceTitles}. ${websiteServiceNames} pieces use device sizes.`
             : true,
         ),
       ],
@@ -188,17 +188,16 @@ export const galleryItem = defineType({
   validation: (rule) => [
     rule.custom<GalleryItemValue>((item) => {
       if (!item?.video?.asset) return true
-      const ratio = frameOf(item.aspectRatio)
-      if (ratio && !ratio.clip) {
+      const orientation = frameOf(item.aspectRatio)
+      if (orientation && !orientation.clip) {
         return {
-          message: `${ratio.title} has no screen, so the video never plays. Remove it.`,
+          message: `${orientation.title} has no screen, so the video never plays. Remove it.`,
           path: ['video'],
         }
       }
-      if (ratio && !takesVideo(item)) {
+      if (orientation && !takesVideo(item)) {
         return {
-          message:
-            'Only Website Design and Website Development pieces have a video. Add one under Project Type, or remove the video.',
+          message: `Only ${websiteServiceNames} pieces have a video. Add one under Project Type, or remove the video.`,
           path: ['video'],
         }
       }

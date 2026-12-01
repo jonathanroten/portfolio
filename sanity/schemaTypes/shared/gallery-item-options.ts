@@ -25,20 +25,22 @@ export const aspectRatios = [
 /** The frame for an item's ratio, or `undefined` before one is picked. */
 export const frameOf = (ratio?: string) => aspectRatios.find(({value}) => value === ratio)
 
-/** The ratios website pieces can pick, those with a `device` name. */
-export const deviceRatios = aspectRatios.filter(({device}) => device)
-
-/** The Image Orientation choices website pieces see, named for their device. */
-export const deviceList = deviceRatios.map(({device, value}) => ({
-  title: `${device} (${value})`,
-  value,
-}))
+/**
+ * The Image Orientation choices website pieces see: the ratios with a `device` name, titled by
+ * it.
+ */
+export const deviceList = aspectRatios
+  .filter(({device}) => device)
+  .map(({device, value}) => ({title: `${device} (${value})`, value}))
 
 /** Website services by Studio title. Their IDs keep the name each was created with. */
 const websiteServices: Record<string, string> = {
   'Website Design': 'service-interactive-design',
   'Website Development': 'service-front-end-development',
 }
+
+/** The website services' titles as one phrase, for Studio messages. */
+export const websiteServiceNames = Object.keys(websiteServices).join(' and ')
 
 export type ServiceRef = {_ref?: string}
 
