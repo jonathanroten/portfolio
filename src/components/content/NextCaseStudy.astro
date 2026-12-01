@@ -1,7 +1,5 @@
 ---
 import type { HTMLAttributes } from "astro/types";
-import arrow from "@/assets/icons/arrow.svg";
-import Icon from "@/components/media/Icon.astro";
 
 interface Props extends HTMLAttributes<"a"> {
   /** Set to `false` to omit the component. */
@@ -35,7 +33,6 @@ const {
     href={href}
     rel="next"
     data-cursor="Next"
-    data-cursor-arrow="down"
     {...rest}
   >
     <span class="next-case-study_label">
@@ -50,14 +47,8 @@ const {
           {heading}
         </span>
       </span>
-      <span
-        class="next-case-study_hint text-style-h6 icon-label"
-        aria-hidden="true"
-      >
+      <span class="next-case-study_hint text-style-h6" aria-hidden="true">
         Next
-        <span class="next-case-study_chevron icon-inline">
-          <Icon src={arrow} variant="small" />
-        </span>
       </span>
     </span>
     <div class="next-case-study_image background-skeleton">
@@ -100,9 +91,6 @@ const {
       }
       .next-case-study_hint {
         margin-left: auto;
-      }
-      .next-case-study_chevron {
-        rotate: 90deg;
       }
       .next-case-study_image {
         aspect-ratio: 32 / 9;

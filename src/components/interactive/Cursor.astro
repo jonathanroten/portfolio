@@ -1,8 +1,5 @@
 ---
 import type { HTMLAttributes } from "astro/types";
-import arrow from "@/assets/icons/arrow.svg";
-
-import Icon from "@/components/media/Icon.astro";
 
 interface Props extends HTMLAttributes<"div"> {
   /** Set to `false` to omit the component. */
@@ -19,11 +16,8 @@ const { render = true, class: className, ...rest } = Astro.props;
     <div class="cursor_corner" />
     <div class="cursor_corner" />
     <div class="cursor_dot" />
-    <div class="cursor_tag text-style-h6 icon-label">
+    <div class="cursor_tag text-style-h6">
       <span class="cursor_label" />
-      <span class="cursor_chevron icon-inline">
-        <Icon src={arrow} variant="small" />
-      </span>
     </div>
   </div>
 )}
@@ -217,8 +211,6 @@ const { render = true, class: className, ...rest } = Astro.props;
         const shown = cursor.classList.contains("is-labelled");
         tag.classList.toggle("is-shown", shown);
         tag.classList.toggle("is-disabled", state === "disabled");
-        tag.classList.toggle("is-link", marked.matches("a[href]"));
-        tag.classList.toggle("is-down", marked.dataset.cursorArrow === "down");
         const canRoll = shown && !reduce.matches;
         if (canRoll && current && current !== marked) {
           const later =
@@ -418,16 +410,6 @@ const { render = true, class: className, ...rest } = Astro.props;
     .cursor_label {
       display: flex;
       text-box: inherit;
-    }
-
-    .cursor_chevron {
-      display: none;
-      .cursor_tag.is-link & {
-        display: block;
-      }
-      .cursor_tag.is-down & {
-        rotate: 90deg;
-      }
     }
 
     .cursor_slot {
