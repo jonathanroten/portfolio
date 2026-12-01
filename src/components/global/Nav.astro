@@ -145,13 +145,10 @@ const { render = true, navOverlap = false } = Astro.props;
       nav.classList.toggle("open", open);
       nav.classList.toggle("theme-brand", open);
       if (open) {
-        nav.classList.remove("closing");
         menu?.classList.add("theme-brand");
       } else {
-        nav.classList.add("closing");
         settled(menu).then(() => {
           if (!nav.classList.contains("open")) {
-            nav.classList.remove("closing");
             menu?.classList.remove("theme-brand");
           }
         });
@@ -333,11 +330,11 @@ const { render = true, navOverlap = false } = Astro.props;
       visibility: hidden;
       max-height: calc(100dvh - var(--nav-total-height));
       background-color: transparent;
-      transition: background-color var(--_duration) var(--_ease);
-      .nav_wrap:is(.open, .closing) & {
-        visibility: visible;
-      }
+      transition:
+        background-color var(--_duration) var(--_ease),
+        visibility var(--_duration) var(--_ease);
       .nav_wrap.open & {
+        visibility: visible;
         background-color: var(--background);
       }
     }
