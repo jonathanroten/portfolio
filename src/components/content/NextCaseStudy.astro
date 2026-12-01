@@ -93,7 +93,7 @@ const {
         margin-left: auto;
       }
       .next-case-study_image {
-        aspect-ratio: 32 / 9;
+        aspect-ratio: 21 / 9;
         min-height: 0;
         position: relative;
         overflow: clip;
@@ -110,6 +110,11 @@ const {
       }
       &:focus-visible .next-case-study_overlay {
         opacity: 0.6;
+      }
+      @media (width >= 48rem) {
+        .next-case-study_image {
+          aspect-ratio: 32 / 9;
+        }
       }
       @media (hover: hover) and (pointer: fine) {
         &:has(.next-case-study_name:hover, .next-case-study_image:hover)
