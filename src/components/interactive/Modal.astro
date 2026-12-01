@@ -233,17 +233,8 @@ if (import.meta.env.DEV && render && content && !id) {
         justify-content: end;
 
         @media (width < 48rem) {
+          --_from: 0 0;
           --_gutter: var(--site-margin);
-
-          & .modal_content {
-            opacity: 1;
-          }
-
-          @starting-style {
-            &[open] .modal_content {
-              opacity: 1;
-            }
-          }
 
           & .modal_close {
             top: calc(var(--nav-padding) + var(--nav-height) / 2);
