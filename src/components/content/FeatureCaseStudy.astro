@@ -35,8 +35,6 @@ const items = (caseStudies ?? []).map((caseStudy) => ({
   ...caseStudy,
   featureGallery: countRows(caseStudy.featureGallery),
 }));
-
-const total = String(items.length).padStart(2, "0");
 ---
 
 {render && items.length > 0 && (
@@ -60,7 +58,7 @@ const total = String(items.length).padStart(2, "0");
         <div class="feature-case-study_item" role="listitem">
           <Tag
             class="feature-case-study_layout"
-            data-cursor={`${number}_${total}`}
+            data-cursor={caseStudy.ready ? `View_${number}` : "Coming Soon"}
             data-cursor-state={caseStudy.ready ? undefined : "disabled"}
             {...linkAttrs}
           >
