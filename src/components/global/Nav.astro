@@ -107,10 +107,14 @@ const { render = true, navOverlap = false } = Astro.props;
     }
     .nav_menu {
       visibility: visible;
-      background-color: var(--background);
     }
     .nav_menu_inner {
       opacity: 1;
+    }
+    @media (width < 48rem) {
+      .nav_menu {
+        background-color: var(--background);
+      }
     }
   </style>
 </noscript>
