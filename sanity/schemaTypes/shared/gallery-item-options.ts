@@ -1,8 +1,9 @@
 /**
  * The shapes of the gallery's frames. An item's ratio picks both its crop and the frames it fills.
  * `minWidth` is the widest the site shows that ratio (`SIZES` in GalleryInfinite), so the smallest
- * upload that stays sharp. `clip` is the size of the device screen in the still, so the size a clip
- * must be (`devices` in GalleryInfinite); only a ratio with a `clip` takes a video. `device` names
+ * upload that stays sharp. `still` is the size of a website piece's image, browser frame included,
+ * and `clip` the size of the screen inside it, so the size a clip must be (`devices` in
+ * GalleryInfinite); only a ratio with a `clip` takes a video. `device` names
  * the ratio for website pieces, which only see ratios that have one. `shape` (width over height) and
  * `minHeight` follow from `value` and `minWidth`. Used by galleryItem and OrientationInput.
  */
@@ -11,6 +12,7 @@ export const aspectRatios = [
     title: 'Landscape (16:9)',
     value: '16:9',
     minWidth: 1800,
+    still: {width: 1920, height: 1080},
     clip: {width: 1920, height: 1008},
     device: 'Desktop',
   },

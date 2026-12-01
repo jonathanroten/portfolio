@@ -105,9 +105,15 @@ const minSizes = aspectRatios
   .map(({value, minWidth, minHeight}) => `${value} (${minWidth} × ${minHeight})`)
   .join(', ')
 
-const clipSizes = aspectRatios
-  .flatMap(({value, clip}) => (clip ? [`${value} (${clip.width} × ${clip.height})`] : []))
-  .join(', ')
+const pieceSizes = aspectRatios
+  .flatMap(({still, clip}) =>
+    still && clip
+      ? [
+          `Image ${still.width} × ${still.height} PNG, browser frame included, no crop. Video ${clip.width} × ${clip.height} MP4 (H.264), no sound, under 3 MB.`,
+        ]
+      : [],
+  )
+  .join(' ')
 
 export const galleryItem = defineType({
   name: 'galleryItem',
@@ -128,7 +134,7 @@ export const galleryItem = defineType({
       name: 'aspectRatio',
       title: 'Image Orientation',
       type: 'string',
-      description: `Minimum sizes: ${minSizes}`,
+      description: `Minimum sizes: ${minSizes}. ${websiteServiceNames} pieces: ${pieceSizes}`,
       options: {
         list: aspectRatios.map(({title, value}) => ({title, value})),
         layout: 'radio',
@@ -157,7 +163,7 @@ export const galleryItem = defineType({
     defineField({
       name: 'video',
       type: 'file',
-      description: `Optional. A loop of the screen only, played over the still when it's selected. MP4 (H.264), no sound, under 3 MB. Size, matching the screen in the still: ${clipSizes}`,
+      description: `Optional. A loop of the screen, played over the image when it's selected. ${pieceSizes}`,
       options: {accept: 'video/mp4'},
       hidden: ({parent, value}) => !value && !takesVideo(parent),
       validation: (rule) => [
