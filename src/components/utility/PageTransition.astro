@@ -31,12 +31,13 @@
       const activation = event.activation;
       if (!event.viewTransition || !activation) return;
       if (!["push", "replace"].includes(activation.navigationType)) return;
+      if (!hasMouse()) return;
       if (isCaseStudy(location.href) && isCaseStudy(activation.entry.url)) {
         if (activation.navigationType === "push")
           nameAll(event.viewTransition, 'a[rel="next"]');
         return;
       }
-      if (hasMouse()) document.documentElement.dataset.pageLeaving = "";
+      document.documentElement.dataset.pageLeaving = "";
     });
 
     addEventListener("pageshow", (event) => {
@@ -85,7 +86,12 @@
         : performance.getEntriesByType("navigation")[0]?.type === "navigate";
       if (!isNewVisit) return;
       const from = activation ? activation.from?.url : document.referrer;
-      if (from && isCaseStudy(from) && isCaseStudy(location.href)) {
+      if (
+        hasMouse() &&
+        from &&
+        isCaseStudy(from) &&
+        isCaseStudy(location.href)
+      ) {
         if (activation?.navigationType !== "push") return;
         transition.types.add("case-study-next");
         nameAll(transition, "#case-study-hero");
