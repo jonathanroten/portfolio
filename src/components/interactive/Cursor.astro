@@ -382,9 +382,11 @@ const { render = true, class: className, ...rest } = Astro.props;
     }
 
     .cursor_tag {
+      --_roll-gap: 0.25em;
       position: absolute;
       bottom: 100%;
       left: 0;
+      padding-block: calc(var(--space-2) - var(--_roll-gap));
       color: var(--cursor);
       transform-origin: left center;
       scale: 0.9;
@@ -415,7 +417,7 @@ const { render = true, class: className, ...rest } = Astro.props;
     .cursor_line {
       grid-area: 1 / 1;
       justify-self: start;
-      padding-block: var(--space-2);
+      padding-block: var(--_roll-gap);
       white-space: pre;
       text-box: inherit;
     }
