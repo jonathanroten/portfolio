@@ -71,6 +71,7 @@
   --open-duration-slower: var(--duration-4);
   --open-ease: var(--ease-standard);
   --open-ease-smooth: var(--ease-out);
+  --close-duration-smooth: calc(var(--open-duration-slower) * 0.4);
   --close-ease-smooth: var(--ease-in-out);
 
   /* Page motion */
@@ -120,6 +121,7 @@
 
   /* Nav */
   --nav-height: 5rem;
+  --nav-icon-width: 1.5rem;
   --nav-padding: var(--site-margin);
   --nav-total-height: calc(var(--nav-height) + (var(--nav-padding) * 2));
   --full-height: calc(100svh - var(--nav-total-height));
@@ -426,6 +428,7 @@
 /* Reset & base */
 html {
   overflow-anchor: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 *,

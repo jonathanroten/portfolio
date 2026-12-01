@@ -150,8 +150,11 @@ const timelines = [
     .contact-modal_wrap {
       display: flex;
       flex-direction: column;
-      min-height: calc(100dvh - var(--_close) - var(--_gutter));
-      padding-top: var(--space-7);
+      flex-grow: 1;
+      padding-top: var(--space-4);
+      @media (width >= 48rem) {
+        padding-top: var(--space-7);
+      }
     }
 
     .contact-modal_project {
