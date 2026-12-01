@@ -17,9 +17,9 @@ import {GalleryItemPreview} from '../components/GalleryItemPreview'
  * over height) and `minHeight` follow from `value` and `minWidth`.
  */
 const aspectRatios = [
+  {title: 'Landscape (16:9)', value: '16:9', minWidth: 1800, clip: {width: 1920, height: 1008}},
+  {title: 'Portrait (3:4)', value: '3:4', minWidth: 1200},
   {title: 'Square (1:1)', value: '1:1', minWidth: 1200},
-  {title: 'Wide (16:9)', value: '16:9', minWidth: 1800, clip: {width: 1920, height: 1008}},
-  {title: 'Tall (3:4)', value: '3:4', minWidth: 1200},
 ].map((frame) => {
   const [across, down] = frame.value.split(':').map(Number)
   const shape = across / down
@@ -138,16 +138,16 @@ export const galleryItem = defineType({
   components: {preview: GalleryItemPreview},
   fields: [
     defineField({
-      name: 'alt',
-      title: 'Alternative Text',
-      type: 'string',
-      description:
-        'Describe the image for people who cannot see it. The site uses this, not the Alt Text in Media.',
-      validation: (rule) => rule.required(),
+      name: 'services',
+      title: 'Project Type',
+      type: 'array',
+      description: 'Shown under image.',
+      of: [defineArrayMember({type: 'reference', to: [{type: 'service'}]})],
+      validation: (rule) => rule.required().unique(),
     }),
     defineField({
       name: 'aspectRatio',
-      title: 'Aspect Ratio',
+      title: 'Image Orientation',
       type: 'string',
       description: `Minimum sizes: ${minSizes}`,
       options: {
@@ -155,16 +155,16 @@ export const galleryItem = defineType({
         layout: 'radio',
         direction: 'horizontal',
       },
-      initialValue: '1:1',
+      initialValue: '16:9',
       validation: (rule) => rule.required(),
     }),
     defineField({
-      name: 'services',
-      type: 'array',
+      name: 'alt',
+      title: 'Alternative Text',
+      type: 'string',
       description:
-        'Shown under the image when it is selected. Pick from existing services, or create a new one. Renaming a service updates every image.',
-      of: [defineArrayMember({type: 'reference', to: [{type: 'service'}]})],
-      validation: (rule) => rule.required().unique(),
+        'Describe the image for people who cannot see it. The site uses this, not the Alt Text in Media.',
+      validation: (rule) => rule.required(),
     }),
     defineField({
       name: 'video',
@@ -209,7 +209,7 @@ export const galleryItem = defineType({
       if (ratio && !takesVideo(item)) {
         return {
           message:
-            'Only Website Design and Website Development pieces have a video. Add one under Services, or remove the video.',
+            'Only Website Design and Website Development pieces have a video. Add one under Project Type, or remove the video.',
           path: ['video'],
         }
       }
