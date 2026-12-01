@@ -8,42 +8,21 @@ import {
 } from 'sanity'
 import {getImageDimensions} from '@sanity/asset-utils'
 import {GalleryItemPreview} from '../components/GalleryItemPreview'
-
-/**
- * The shapes of the gallery's frames. An item's ratio picks both its crop and the frames it fills.
- * `minWidth` is the widest the site shows that ratio (`SIZES` in GalleryInfinite), so the smallest
- * upload that stays sharp. `clip` is the size of the device screen in the still, so the size a clip
- * must be (`devices` in GalleryInfinite); only a ratio with a `clip` takes a video. `shape` (width
- * over height) and `minHeight` follow from `value` and `minWidth`.
- */
-const aspectRatios = [
-  {title: 'Landscape (16:9)', value: '16:9', minWidth: 1800, clip: {width: 1920, height: 1008}},
-  {title: 'Portrait (3:4)', value: '3:4', minWidth: 1200},
-  {title: 'Square (1:1)', value: '1:1', minWidth: 1200},
-].map((frame) => {
-  const [across, down] = frame.value.split(':').map(Number)
-  const shape = across / down
-  return {...frame, shape, minHeight: Math.ceil(frame.minWidth / shape)}
-})
-
-/** The frame for an item's ratio, or `undefined` before one is picked. */
-const frameOf = (ratio?: string) => aspectRatios.find(({value}) => value === ratio)
-
-/** Website services by Studio title. Their IDs keep the name each was created with. */
-const websiteServices: Record<string, string> = {
-  'Website Design': 'service-interactive-design',
-  'Website Development': 'service-front-end-development',
-}
-
-type ServiceRef = {_ref?: string}
-
-/** Whether an item's services include one of the `websiteServices`. */
-const isWebsite = (services?: ServiceRef[]) =>
-  !!services?.some(({_ref}) => _ref && Object.values(websiteServices).includes(_ref))
+import {OrientationInput} from '../components/OrientationInput'
+import {
+  aspectRatios,
+  deviceList,
+  deviceRatios,
+  frameOf,
+  isWebsite,
+  type ServiceRef,
+} from '../shared/gallery-item-options'
 
 /** Whether an item is a website piece with a ratio that has a screen, so can have a video. */
 const takesVideo = (item?: {aspectRatio?: string; services?: ServiceRef[]}) =>
   !!frameOf(item?.aspectRatio)?.clip && isWebsite(item?.services)
+
+const deviceTitles = deviceList.map(({title}) => title).join(' or ')
 
 type GalleryItemValue = ImageValue & {
   aspectRatio?: string
@@ -155,8 +134,17 @@ export const galleryItem = defineType({
         layout: 'radio',
         direction: 'horizontal',
       },
+      components: {input: OrientationInput},
       initialValue: '16:9',
-      validation: (rule) => rule.required(),
+      validation: (rule) => [
+        rule.required(),
+        rule.custom<string>((ratio, context) =>
+          isWebsite((context.parent as GalleryItemValue | undefined)?.services) &&
+          !deviceRatios.some(({value}) => value === ratio)
+            ? `Pick ${deviceTitles}. Website Design and Website Development pieces use device sizes.`
+            : true,
+        ),
+      ],
     }),
     defineField({
       name: 'alt',
