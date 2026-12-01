@@ -18,7 +18,7 @@ import {GalleryItemPreview} from '../components/GalleryItemPreview'
  */
 const aspectRatios = [
   {title: 'Square (1:1)', value: '1:1', minWidth: 1200},
-  {title: 'Wide (16:9)', value: '16:9', minWidth: 1800, clip: {width: 1920, height: 1024}},
+  {title: 'Wide (16:9)', value: '16:9', minWidth: 1800, clip: {width: 1920, height: 1008}},
   {title: 'Tall (3:4)', value: '3:4', minWidth: 1200, clip: {width: 720, height: 1560}},
 ].map((frame) => {
   const [across, down] = frame.value.split(':').map(Number)
