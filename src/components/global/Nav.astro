@@ -226,7 +226,6 @@ const { render = true, navOverlap = false } = Astro.props;
       justify-content: center;
       padding-inline: var(--site-margin);
       padding-block: var(--nav-padding);
-      background-color: transparent;
       color: var(--text);
       pointer-events: none;
       transition:
@@ -333,7 +332,6 @@ const { render = true, navOverlap = false } = Astro.props;
       grid-template-rows: 1fr;
       visibility: hidden;
       max-height: calc(100dvh - var(--nav-total-height));
-      overflow: clip;
       background-color: transparent;
       transition: background-color var(--_duration) var(--_ease);
       .nav_wrap:is(.open, .closing) & {
@@ -401,7 +399,6 @@ const { render = true, navOverlap = false } = Astro.props;
       align-items: center;
       gap: var(--space-2);
       font-size: var(--h6);
-      color: var(--text);
     }
 
     .nav_social_icon {
@@ -449,8 +446,6 @@ const { render = true, navOverlap = false } = Astro.props;
         position: static;
         display: block;
         visibility: visible;
-        overflow: visible;
-        background-color: transparent;
       }
 
       .nav_menu_inner {
