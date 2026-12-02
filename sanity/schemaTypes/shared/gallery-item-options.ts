@@ -39,13 +39,14 @@ export const deviceList = aspectRatios
  * The Project Type choices. A website piece picks a device size and can have a video; anything
  * else, or no choice yet, is not one. Titles can change freely, since only the values are stored.
  */
-export const projectTypes = [
-  {title: 'Website', value: 'website'},
-  {title: 'Brand & Print', value: 'image'},
-]
+const brand = {title: 'Brand', value: 'brand'}
+const website = {title: 'Website', value: 'website'}
 
-/** The Project Type title of website pieces, for Studio messages. */
-export const websiteTitle = projectTypes[0].title
+export const projectTypes = [brand, website]
+
+/** The Project Type titles of brand and website pieces, for Studio messages. */
+export const brandTitle = brand.title
+export const websiteTitle = website.title
 
 /** Whether an item's Project Type makes it a website piece. */
-export const isWebsite = (projectType?: string) => projectType === projectTypes[0].value
+export const isWebsite = (projectType?: string) => projectType === website.value

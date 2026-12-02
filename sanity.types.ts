@@ -109,12 +109,12 @@ export type GalleryItem = {
   media?: unknown;
   hotspot?: SanityImageHotspot;
   crop?: SanityImageCrop;
-  projectType?: "website" | "image";
-  aspectRatio: "16:9" | "3:4" | "1:1";
+  alt: string;
   services: Array<{
     _key: string;
   } & ServiceReference>;
-  alt: string;
+  projectType?: "brand" | "website";
+  aspectRatio: "16:9" | "3:4" | "1:1";
   video?: {
     asset?: SanityFileAssetReference;
     media?: unknown;

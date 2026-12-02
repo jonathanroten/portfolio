@@ -11,6 +11,7 @@ import {GalleryItemPreview} from '../components/GalleryItemPreview'
 import {OrientationInput} from '../components/OrientationInput'
 import {
   aspectRatios,
+  brandTitle,
   deviceList,
   frameOf,
   isWebsite,
@@ -105,13 +106,13 @@ const minSizes = aspectRatios
   .map(({value, minWidth, minHeight}) => `${value} (${minWidth} × ${minHeight})`)
   .join(', ')
 
-const pieceSizes = aspectRatios
-  .flatMap(({still, clip}) =>
-    still && clip
-      ? [
-          `Image ${still.width} × ${still.height} PNG, browser frame included, no crop. Video ${clip.width} × ${clip.height} MP4 (H.264), no sound, under 3 MB.`,
-        ]
-      : [],
+const stillSizes = aspectRatios
+  .flatMap(({value, still}) => (still ? [`${value} (${still.width} × ${still.height})`] : []))
+  .join(', ')
+
+const clipRequirements = aspectRatios
+  .flatMap(({clip}) =>
+    clip ? [`${clip.width} × ${clip.height} MP4 (H.264), no sound, under 3 MB.`] : [],
   )
   .join(' ')
 
@@ -123,17 +124,31 @@ export const galleryItem = defineType({
   components: {preview: GalleryItemPreview},
   fields: [
     defineField({
+      name: 'alt',
+      title: 'Alternative Text',
+      type: 'string',
+      description: 'Describe the image. The site uses this, not the Alt Text in Media.',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'services',
+      type: 'array',
+      description: 'Shown as a caption under image.',
+      of: [defineArrayMember({type: 'reference', to: [{type: 'service'}]})],
+      validation: (rule) => rule.required().unique(),
+    }),
+    defineField({
       name: 'projectType',
       type: 'string',
-      description: `${websiteTitle} pieces get Desktop sizing and can have a video.`,
+      description: 'The options below change based on the selected type.',
       options: {list: projectTypes, layout: 'radio', direction: 'horizontal'},
-      initialValue: projectTypes[1].value,
+      initialValue: projectTypes[0].value,
     }),
     defineField({
       name: 'aspectRatio',
       title: 'Image Orientation',
       type: 'string',
-      description: `Minimum sizes: ${minSizes}. ${websiteTitle} pieces: ${pieceSizes}`,
+      description: `${brandTitle} minimum sizes: ${minSizes}. ${websiteTitle} size: ${stillSizes} PNG.`,
       options: {
         list: aspectRatios.map(({title, value}) => ({title, value})),
         layout: 'radio',
@@ -152,24 +167,10 @@ export const galleryItem = defineType({
       ],
     }),
     defineField({
-      name: 'services',
-      type: 'array',
-      description: 'Shown under image.',
-      of: [defineArrayMember({type: 'reference', to: [{type: 'service'}]})],
-      validation: (rule) => rule.required().unique(),
-    }),
-    defineField({
-      name: 'alt',
-      title: 'Alternative Text',
-      type: 'string',
-      description:
-        'Describe the image for people who cannot see it. The site uses this, not the Alt Text in Media.',
-      validation: (rule) => rule.required(),
-    }),
-    defineField({
       name: 'video',
+      title: 'Optional Video',
       type: 'file',
-      description: `Optional. A loop of the screen, played over the image when it's selected. ${pieceSizes}`,
+      description: `Plays when the item is selected. Without one, the image shows instead. Requirements: ${clipRequirements}`,
       options: {accept: 'video/mp4'},
       hidden: ({parent, value}) => !value && !takesVideo(parent),
       validation: (rule) => [
