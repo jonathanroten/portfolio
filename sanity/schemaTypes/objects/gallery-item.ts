@@ -8,25 +8,28 @@ import {
 } from 'sanity'
 import {getImageDimensions} from '@sanity/asset-utils'
 import {GalleryItemPreview} from '../components/GalleryItemPreview'
+import {OrientationInput} from '../components/OrientationInput'
+import {
+  aspectRatios,
+  brandTitle,
+  deviceList,
+  frameOf,
+  isWebsite,
+  projectTypes,
+  websiteTitle,
+} from '../shared/gallery-item-options'
 
-/**
- * The shapes of the gallery's frames. An item's ratio picks both its crop and the frames it fills.
- * `minWidth` is the widest the site shows that ratio (`SIZES` in GalleryInfinite), so the smallest
- * upload that stays sharp. `clip` is the size of the device screen in the still, so the size a clip
- * must be (`devices` in GalleryInfinite). `shape` (width over height) and `minHeight` follow from
- * `value` and `minWidth`.
- */
-const aspectRatios = [
-  {title: 'Square (1:1)', value: '1:1', minWidth: 1200},
-  {title: 'Wide (16:9)', value: '16:9', minWidth: 1800, clip: {width: 1920, height: 1024}},
-  {title: 'Tall (3:4)', value: '3:4', minWidth: 1200, clip: {width: 720, height: 1560}},
-].map((frame) => {
-  const [across, down] = frame.value.split(':').map(Number)
-  const shape = across / down
-  return {...frame, shape, minHeight: Math.ceil(frame.minWidth / shape)}
-})
+/** Whether an item is a website piece with a ratio that has a screen, so can have a video. */
+const takesVideo = (item?: {aspectRatio?: string; projectType?: string}) =>
+  !!frameOf(item?.aspectRatio)?.clip && isWebsite(item?.projectType)
 
-type GalleryItemValue = ImageValue & {aspectRatio?: string; video?: FileValue}
+const deviceTitles = deviceList.map(({title}) => title).join(' or ')
+
+type GalleryItemValue = ImageValue & {
+  projectType?: string
+  aspectRatio?: string
+  video?: FileValue
+}
 
 /** Cloudflare's largest static file. A bigger clip fails the site's deploy. */
 const clipLimit = 25 * 1024 * 1024
@@ -92,7 +95,7 @@ const clipFrame = (url: string) => {
 
 /** The item's frame, still size and crop insets, or `null` before an image and ratio are set. */
 const measure = (item?: GalleryItemValue) => {
-  const frame = aspectRatios.find(({value}) => value === item?.aspectRatio)
+  const frame = frameOf(item?.aspectRatio)
   if (!item?.asset?._ref || !frame) return null
   const {width, height} = getImageDimensions(item.asset._ref)
   const {top = 0, bottom = 0, left = 0, right = 0} = item.crop ?? {}
@@ -103,9 +106,15 @@ const minSizes = aspectRatios
   .map(({value, minWidth, minHeight}) => `${value} (${minWidth} × ${minHeight})`)
   .join(', ')
 
-const clipSizes = aspectRatios
-  .flatMap(({value, clip}) => (clip ? [`${value} (${clip.width} × ${clip.height})`] : []))
+const stillSizes = aspectRatios
+  .flatMap(({value, still}) => (still ? [`${value} (${still.width} × ${still.height})`] : []))
   .join(', ')
+
+const clipRequirements = aspectRatios
+  .flatMap(({clip}) =>
+    clip ? [`${clip.width} × ${clip.height} MP4 (H.264), no sound, under 3 MB.`] : [],
+  )
+  .join(' ')
 
 export const galleryItem = defineType({
   name: 'galleryItem',
@@ -118,37 +127,52 @@ export const galleryItem = defineType({
       name: 'alt',
       title: 'Alternative Text',
       type: 'string',
-      description:
-        'Describe the image for people who cannot see it. The site uses this, not the Alt Text in Media.',
-      validation: (rule) => rule.required(),
-    }),
-    defineField({
-      name: 'aspectRatio',
-      title: 'Aspect Ratio',
-      type: 'string',
-      description: `Minimum sizes: ${minSizes}`,
-      options: {
-        list: aspectRatios.map(({title, value}) => ({title, value})),
-        layout: 'radio',
-        direction: 'horizontal',
-      },
-      initialValue: '1:1',
+      description: 'Describe the image. The site uses this, not the Alt Text in Media.',
       validation: (rule) => rule.required(),
     }),
     defineField({
       name: 'services',
       type: 'array',
-      description:
-        'Shown under the image when it is selected. Pick from existing services, or create a new one. Renaming a service updates every image.',
+      description: 'Shown as a caption under image.',
       of: [defineArrayMember({type: 'reference', to: [{type: 'service'}]})],
       validation: (rule) => rule.required().unique(),
     }),
     defineField({
+      name: 'projectType',
+      type: 'string',
+      description: 'The options below change based on the selected type.',
+      options: {list: projectTypes, layout: 'radio', direction: 'horizontal'},
+      initialValue: projectTypes[0].value,
+    }),
+    defineField({
+      name: 'aspectRatio',
+      title: 'Image Orientation',
+      type: 'string',
+      description: `${brandTitle} minimum sizes: ${minSizes}. ${websiteTitle} size: ${stillSizes} PNG.`,
+      options: {
+        list: aspectRatios.map(({title, value}) => ({title, value})),
+        layout: 'radio',
+        direction: 'horizontal',
+      },
+      components: {input: OrientationInput},
+      initialValue: '16:9',
+      validation: (rule) => [
+        rule.required(),
+        rule.custom<string>((ratio, context) =>
+          isWebsite((context.parent as GalleryItemValue | undefined)?.projectType) &&
+          !deviceList.some(({value}) => value === ratio)
+            ? `Pick ${deviceTitles}. ${websiteTitle} pieces use device sizes.`
+            : true,
+        ),
+      ],
+    }),
+    defineField({
       name: 'video',
+      title: 'Optional Video',
       type: 'file',
-      description: `Optional. A loop of the screen only, played over the still when it's selected. MP4 (H.264), no sound, under 3 MB. Sizes, matching the screen in the still: ${clipSizes}`,
+      description: `Plays when the item is selected. Without one, the image shows instead. Requirements: ${clipRequirements}`,
       options: {accept: 'video/mp4'},
-      hidden: ({parent, value}) => !value && parent?.aspectRatio === '1:1',
+      hidden: ({parent, value}) => !value && !takesVideo(parent),
       validation: (rule) => [
         rule.custom<FileValue>(async (clip, context) => {
           const ref = clip?.asset?._ref
@@ -176,9 +200,16 @@ export const galleryItem = defineType({
   validation: (rule) => [
     rule.custom<GalleryItemValue>((item) => {
       if (!item?.video?.asset) return true
-      if (item.aspectRatio === '1:1') {
+      const orientation = frameOf(item.aspectRatio)
+      if (orientation && !orientation.clip) {
         return {
-          message: 'Square has no screen, so the video never plays. Remove it.',
+          message: `${orientation.title} has no screen, so the video never plays. Remove it.`,
+          path: ['video'],
+        }
+      }
+      if (orientation && !takesVideo(item)) {
+        return {
+          message: `Only ${websiteTitle} pieces have a video. Pick ${websiteTitle} under Project Type, or remove the video.`,
           path: ['video'],
         }
       }
@@ -192,7 +223,7 @@ export const galleryItem = defineType({
     rule
       .custom<GalleryItemValue>(async (item, context) => {
         const ref = item?.video?.asset?._ref
-        const clip = aspectRatios.find(({value}) => value === item?.aspectRatio)?.clip
+        const clip = frameOf(item?.aspectRatio)?.clip
         if (!ref || !clip || context.environment !== 'studio') return true
         const asset = await clipAsset(ref, context)
         if (!asset) return true
