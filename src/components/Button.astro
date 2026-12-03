@@ -25,6 +25,13 @@ type Tag =
       /** Disable the button. */
       disabled?: boolean;
       href?: never;
+    })
+  | (HTMLAttributes<"span"> & {
+      element: "span";
+      variant?: "main" | "link";
+      type?: never;
+      disabled?: never;
+      href?: never;
     });
 
 type Kind =
@@ -93,7 +100,7 @@ type AllProps = HTMLAttributes<"button"> &
     label?: string;
     pressed?: boolean;
     direction?: "forward" | "back";
-    element?: "link" | "button";
+    element?: "link" | "button" | "span";
     href?: string;
     type?: "button" | "submit" | "reset";
   };
@@ -113,11 +120,13 @@ const {
   ...rest
 } = Astro.props as AllProps;
 
-const isLink = element === "link";
-const Tag = isLink ? "a" : "button";
-const tagAttrs = isLink
-  ? { href: href || "#" }
-  : { type: type === "submit" ? undefined : type };
+const Tag = ({ link: "a", button: "button", span: "span" } as const)[element];
+const tagAttrs =
+  element === "link"
+    ? { href: href || "#" }
+    : element === "button"
+      ? { type: type === "submit" ? undefined : type }
+      : {};
 
 const marks = { play, close, arrow };
 /* main and link are written, the rest are marks with a label. */
