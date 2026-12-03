@@ -127,7 +127,7 @@ const { render = true } = Astro.props;
     .footer_wrap {
       display: flex;
       justify-content: center;
-      padding: var(--section-space-medium) var(--site-margin) var(--site-margin);
+      padding: var(--section-space-large) var(--site-margin) var(--site-margin);
       background-color: var(--background);
       color: var(--text);
     }
@@ -176,6 +176,7 @@ const { render = true } = Astro.props;
         --button-text var(--_theme-timing),
         --button-background-hover var(--_theme-timing),
         --button-text-hover var(--_theme-timing),
+        --button-2-background var(--_theme-timing),
         --button-2-background-hover var(--_theme-timing),
         --button-2-text-hover var(--_theme-timing);
     }
@@ -231,6 +232,11 @@ const { render = true } = Astro.props;
     initial-value: transparent;
   }
   @property --button-text-hover {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: transparent;
+  }
+  @property --button-2-background {
     syntax: "<color>";
     inherits: true;
     initial-value: transparent;

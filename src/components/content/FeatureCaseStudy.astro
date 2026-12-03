@@ -47,11 +47,14 @@ const items = (caseStudies ?? []).map((caseStudy) => ({
       const href = `/case-studies/${caseStudy.slug}/`;
       const number = String(caseStudy.number).padStart(2, "0");
       const titleId = uid("feature-case-study-title");
+      const viewId = uid("feature-case-study-view");
       const Tag = caseStudy.ready ? "a" : "div";
       const linkAttrs = caseStudy.ready
         ? {
             href,
-            "aria-labelledby": caseStudy.title ? titleId : undefined,
+            "aria-labelledby": caseStudy.title
+              ? `${viewId} ${titleId}`
+              : undefined,
           }
         : {};
       return (
@@ -63,9 +66,6 @@ const items = (caseStudies ?? []).map((caseStudy) => ({
             {...linkAttrs}
           >
             <div class="feature-case-study_info">
-              <div class="feature-case-study_counter text-style-h6">
-                <span>{number}</span>
-              </div>
               <ContentWrapper>
                 {caseStudy.title && (
                   <Heading
@@ -107,6 +107,28 @@ const items = (caseStudies ?? []).map((caseStudy) => ({
                   </div>
                 )}
               </ContentWrapper>
+              <div class="feature-case-study_info-action button-wrapper">
+                {caseStudy.ready ? (
+                  <Button
+                    element="span"
+                    id={viewId}
+                    size="large"
+                    class="width-full"
+                    emphasis="secondary"
+                  >
+                    View Study
+                  </Button>
+                ) : (
+                  <Button
+                    element="button"
+                    disabled
+                    size="large"
+                    class="width-full"
+                  >
+                    Coming Soon
+                  </Button>
+                )}
+              </div>
             </div>
             {!!caseStudy.featureGallery.length && (
               <div class="feature-case-study_gallery">
@@ -116,7 +138,12 @@ const items = (caseStudies ?? []).map((caseStudy) => ({
           </Tag>
           <div class="feature-case-study_action">
             {caseStudy.ready ? (
-              <Button href={href} size="large" class="width-full">
+              <Button
+                href={href}
+                size="large"
+                class="width-full"
+                emphasis="secondary"
+              >
                 View Study<span class="sr-only">: {caseStudy.title}</span>
               </Button>
             ) : (
@@ -134,7 +161,8 @@ const items = (caseStudies ?? []).map((caseStudy) => ({
 <style is:global>
   @layer components {
     .feature-case-study_item {
-      column-gap: var(--site-gutter);
+      --_info-end: var(--gallery-gap);
+      --_info-lift: calc(var(--site-margin) - var(--gallery-gap));
       .feature-case-study_layout {
         width: 100%;
         display: flex;
@@ -144,7 +172,10 @@ const items = (caseStudies ?? []).map((caseStudy) => ({
       .feature-case-study_info {
         display: flex;
         flex-direction: column;
-        padding: var(--section-space-medium) 0 var(--space-6);
+        padding: var(--space-8) 0 var(--space-6);
+      }
+      & + .feature-case-study_item .feature-case-study_info {
+        padding-top: var(--section-space-large);
       }
       .feature-case-study_title {
         transition: color var(--hover-duration-slow) var(--hover-ease);
@@ -154,56 +185,50 @@ const items = (caseStudies ?? []).map((caseStudy) => ({
         flex-direction: column;
         gap: var(--space-1);
       }
-      .feature-case-study_counter {
-        border: var(--border-width-medium) solid var(--text);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        aspect-ratio: 1/1;
-        max-width: 3rem;
-        border-radius: var(--radius-round);
-        line-height: 1;
-        margin-bottom: var(--space-6);
-      }
       .feature-case-study_action {
         padding-top: var(--gallery-gap);
       }
-      @media (hover: hover) and (pointer: fine) {
-        a .feature-case-study_title:hover {
-          color: var(--text-2);
-        }
-        .feature-case-study_action {
-          display: none;
-        }
+      .feature-case-study_info-action {
+        display: none;
       }
       @media (width >= 64rem) {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
         .feature-case-study_layout {
-          grid-column: 1 / -1;
           display: grid;
           grid-template-columns: repeat(2, minmax(0, 1fr));
         }
         :is(.feature-case-study_info, .feature-case-study_gallery) {
           min-height: var(--full-height);
         }
-        .feature-case-study_info {
+        .feature-case-study_info,
+        & + .feature-case-study_item .feature-case-study_info {
           padding-top: var(--space-8);
+        }
+        .feature-case-study_info {
           justify-content: end;
           align-self: start;
           position: sticky;
           top: var(--nav-total-height);
+          min-height: calc(var(--full-height) - var(--_info-lift));
+          padding-bottom: var(--_info-end);
         }
         .feature-case-study_gallery {
           padding-bottom: var(--gallery-gap);
         }
-        .feature-case-study_counter {
+        .feature-case-study_action {
           display: none;
         }
-        .feature-case-study_action {
-          grid-column: 2;
-          padding-top: 0;
-          padding-bottom: var(--space-3);
+        .feature-case-study_info-action {
+          display: revert-layer;
+        }
+      }
+      @media (hover: hover) and (pointer: fine) {
+        --_info-end: var(--space-6);
+        --_info-lift: 0rem;
+        a .feature-case-study_title:hover {
+          color: var(--text-2);
+        }
+        :is(.feature-case-study_action, .feature-case-study_info-action) {
+          display: none;
         }
       }
     }
