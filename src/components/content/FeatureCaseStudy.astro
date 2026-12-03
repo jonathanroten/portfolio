@@ -116,7 +116,12 @@ const items = (caseStudies ?? []).map((caseStudy) => ({
           </Tag>
           <div class="feature-case-study_action">
             {caseStudy.ready ? (
-              <Button href={href} size="large" class="width-full">
+              <Button
+                href={href}
+                size="large"
+                class="width-full"
+                emphasis="secondary"
+              >
                 View Study<span class="sr-only">: {caseStudy.title}</span>
               </Button>
             ) : (

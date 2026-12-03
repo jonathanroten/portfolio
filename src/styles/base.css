@@ -335,7 +335,7 @@
   --button-text-hover: var(--background);
 
   --button-2-background: transparent;
-  --button-2-border: var(--border);
+  --button-2-border: var(--text);
   --button-2-text: var(--text);
   --button-2-background-hover: var(--text);
   --button-2-border-hover: var(--button-2-background-hover);
@@ -373,12 +373,12 @@
   --button-border-hover: var(--button-background-hover);
   --button-text-hover: var(--background);
 
-  --button-2-background: transparent;
-  --button-2-border: var(--border);
+  --button-2-background: var(--border);
+  --button-2-border: var(--text);
   --button-2-text: var(--text);
   --button-2-background-hover: var(--text);
   --button-2-border-hover: var(--button-2-background-hover);
-  --button-2-text-hover: var(--background);
+  --button-2-text-hover: var(--brand-text);
 
   --link-text: var(--text);
   --link-border: var(--text);
@@ -412,7 +412,7 @@
   --button-text-hover: var(--background);
 
   --button-2-background: transparent;
-  --button-2-border: var(--border);
+  --button-2-border: var(--text);
   --button-2-text: var(--text);
   --button-2-background-hover: var(--light-100);
   --button-2-border-hover: var(--button-2-background-hover);
