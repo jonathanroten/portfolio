@@ -317,8 +317,10 @@
   --background-2: var(--light-200);
   --background-3: var(--light-300);
   --background-skeleton: color-mix(in lab, currentcolor 10%, transparent);
+  --background-disabled: color-mix(in lab, var(--dark-900) 10%, transparent);
   --text: var(--dark-900);
   --text-2: color-mix(in lab, currentcolor 60%, transparent);
+  --text-disabled: color-mix(in lab, var(--dark-900) 60%, transparent);
   --border: color-mix(in lab, var(--text) 20%, transparent);
   --heading-accent: color-mix(in srgb, var(--brand-500), black 20%);
 
@@ -354,8 +356,10 @@
   --background-2: var(--dark-800);
   --background-3: var(--dark-700);
   --background-skeleton: color-mix(in lab, currentcolor 10%, transparent);
+  --background-disabled: color-mix(in lab, var(--light-100) 10%, transparent);
   --text: var(--brand-500);
   --text-2: color-mix(in lab, currentcolor 60%, transparent);
+  --text-disabled: color-mix(in lab, var(--light-100) 60%, transparent);
   --border: color-mix(in lab, var(--text) 20%, transparent);
   --heading-accent: var(--light-100);
 
@@ -390,8 +394,10 @@
   --background-2: var(--brand-300);
   --background-3: var(--brand-100);
   --background-skeleton: color-mix(in lab, currentcolor 10%, transparent);
+  --background-disabled: color-mix(in lab, var(--light-100) 10%, transparent);
   --text: var(--brand-text);
   --text-2: color-mix(in lab, currentcolor 60%, transparent);
+  --text-disabled: color-mix(in lab, var(--light-100) 60%, transparent);
   --border: color-mix(in lab, var(--text) 20%, transparent);
   --heading-accent: color-mix(in srgb, var(--text), white 20%);
 

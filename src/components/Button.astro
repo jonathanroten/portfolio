@@ -264,7 +264,14 @@ const named = {
       }
       &:disabled {
         cursor: not-allowed;
-        opacity: 0.5;
+        &.link {
+          opacity: 0.5;
+        }
+        &:not(.link, [aria-busy="true"] *) {
+          --button-background: var(--background-disabled);
+          --button-border: transparent;
+          --button-text: var(--text-disabled);
+        }
       }
     }
   }
