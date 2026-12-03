@@ -63,9 +63,6 @@ const items = (caseStudies ?? []).map((caseStudy) => ({
             {...linkAttrs}
           >
             <div class="feature-case-study_info">
-              <div class="feature-case-study_counter text-style-h6">
-                <span>{number}</span>
-              </div>
               <ContentWrapper>
                 {caseStudy.title && (
                   <Heading
@@ -149,7 +146,10 @@ const items = (caseStudies ?? []).map((caseStudy) => ({
       .feature-case-study_info {
         display: flex;
         flex-direction: column;
-        padding: var(--section-space-medium) 0 var(--space-6);
+        padding: var(--space-8) 0 var(--space-6);
+      }
+      & + .feature-case-study_item .feature-case-study_info {
+        padding-top: var(--section-space-large);
       }
       .feature-case-study_title {
         transition: color var(--hover-duration-slow) var(--hover-ease);
@@ -158,17 +158,6 @@ const items = (caseStudies ?? []).map((caseStudy) => ({
         display: flex;
         flex-direction: column;
         gap: var(--space-1);
-      }
-      .feature-case-study_counter {
-        border: var(--border-width-medium) solid var(--text);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        aspect-ratio: 1/1;
-        max-width: 3rem;
-        border-radius: var(--radius-round);
-        line-height: 1;
-        margin-bottom: var(--space-6);
       }
       .feature-case-study_action {
         padding-top: var(--gallery-gap);
@@ -192,8 +181,11 @@ const items = (caseStudies ?? []).map((caseStudy) => ({
         :is(.feature-case-study_info, .feature-case-study_gallery) {
           min-height: var(--full-height);
         }
-        .feature-case-study_info {
+        .feature-case-study_info,
+        & + .feature-case-study_item .feature-case-study_info {
           padding-top: var(--space-8);
+        }
+        .feature-case-study_info {
           justify-content: end;
           align-self: start;
           position: sticky;
@@ -201,9 +193,6 @@ const items = (caseStudies ?? []).map((caseStudy) => ({
         }
         .feature-case-study_gallery {
           padding-bottom: var(--gallery-gap);
-        }
-        .feature-case-study_counter {
-          display: none;
         }
         .feature-case-study_action {
           grid-column: 2;
