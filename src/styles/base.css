@@ -342,7 +342,7 @@
   --button-2-text-hover: var(--background);
 
   --link-text: var(--text);
-  --link-border: var(--brand-500);
+  --link-border: var(--text);
   --link-text-hover: var(--text);
 
   --cursor: var(--brand-500);
