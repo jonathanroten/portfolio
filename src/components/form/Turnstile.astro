@@ -5,28 +5,18 @@ import { TURNSTILE_SITE_KEY } from "@/consts.ts";
 interface Props extends HTMLAttributes<"div"> {
   /** Set to `false` to omit the component. */
   render?: boolean;
-  /** Name the server checks the token against. Defaults to the form name. */
-  action?: string;
-  /** Public site key. Defaults to `TURNSTILE_SITE_KEY`, or Cloudflare's always-pass test key in development. */
-  siteKey?: string;
 }
 
-const {
-  render = true,
-  action,
-  siteKey = import.meta.env.DEV
-    ? "1x00000000000000000000AA"
-    : TURNSTILE_SITE_KEY,
-  class: className,
-  ...rest
-} = Astro.props;
+const { render = true, class: className, ...rest } = Astro.props;
+const siteKey = import.meta.env.DEV
+  ? "1x00000000000000000000AA"
+  : TURNSTILE_SITE_KEY;
 ---
 
 {render && siteKey && (
   <div
     class:list={["form-turnstile_wrap", className]}
     data-sitekey={siteKey}
-    data-action={action}
     data-cursor-native
     {...rest}
   />
@@ -74,7 +64,7 @@ const {
       const scheme = getComputedStyle(wrap).colorScheme;
       const id = turnstile?.render(wrap, {
         sitekey: wrap.dataset.sitekey,
-        action: wrap.dataset.action ?? form?.getAttribute("name") ?? undefined,
+        action: form?.getAttribute("name") ?? undefined,
         appearance: "interaction-only",
         size: "flexible",
         theme: scheme === "dark" || scheme === "light" ? scheme : "auto",
