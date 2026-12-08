@@ -82,7 +82,9 @@ const clipFrame = (url: string) => {
   if (cached) return cached
   const frame = new Promise<ClipFrame | null>((resolve) => {
     const video = document.createElement('video')
+    const timer = setTimeout(() => done(null), 10_000)
     const done = (found: ClipFrame | null) => {
+      clearTimeout(timer)
       video.removeAttribute('src')
       video.load()
       resolve(found)
