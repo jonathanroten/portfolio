@@ -8,6 +8,7 @@ import {
 } from 'sanity'
 import {getImageDimensions} from '@sanity/asset-utils'
 import {GalleryItemPreview} from '../components/GalleryItemPreview'
+import {altField} from '../shared/alt-field'
 import {OrientationInput} from '../components/OrientationInput'
 import {
   aspectRatios,
@@ -123,13 +124,7 @@ export const galleryItem = defineType({
   options: {hotspot: true},
   components: {preview: GalleryItemPreview},
   fields: [
-    defineField({
-      name: 'alt',
-      title: 'Alternative Text',
-      type: 'string',
-      description: 'Describe the image. The site uses this, not the Alt Text in Media.',
-      validation: (rule) => rule.required(),
-    }),
+    altField,
     defineField({
       name: 'services',
       type: 'array',

@@ -1,6 +1,7 @@
 import {ALL_FIELDS_GROUP, defineArrayMember, defineField, defineType} from 'sanity'
 import {CaseIcon} from '@sanity/icons/Case'
 import {orderRankField} from '@sanity/orderable-document-list'
+import {altField} from '../shared/alt-field'
 
 export const caseStudy = defineType({
   name: 'caseStudy',
@@ -65,16 +66,7 @@ export const caseStudy = defineType({
         'Shown at the top of the case study, and as the teaser at the end of the previous one.',
       group: 'overview',
       options: {hotspot: true},
-      fields: [
-        defineField({
-          name: 'alt',
-          title: 'Alternative Text',
-          type: 'string',
-          description:
-            'Describe the image for people who cannot see it. The site uses this, not the Alt Text in Media.',
-          validation: (rule) => rule.required(),
-        }),
-      ],
+      fields: [altField],
       validation: (rule) => rule.required().assetRequired(),
     }),
     defineField({
