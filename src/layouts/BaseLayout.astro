@@ -26,10 +26,6 @@ type Props = SeoProps & {
    * full-bleed pages. `none` ends the page on its last section.
    */
   footer?: "full" | "minimal" | "none";
-  /** Text in the right corner of the `minimal` footer. Omit to leave it empty. */
-  footerHint?: string;
-  /** Shorter `footerHint` for small screens. Defaults to `footerHint`. */
-  footerCompactHint?: string;
   /** Smooth wheel and trackpad scrolling with Lenis. Touch scrolling stays native. */
   smoothScroll?: boolean;
 };
@@ -38,8 +34,6 @@ const {
   theme = "inherit",
   navOverlap = false,
   footer = "full",
-  footerHint,
-  footerCompactHint,
   smoothScroll = false,
   schemaType = "WebPage",
   ...seo
@@ -60,9 +54,7 @@ const {
       <slot />
     </main>
     {footer === "full" && <Footer />}
-    {footer === "minimal" && (
-      <FooterMinimal hint={footerHint} compactHint={footerCompactHint} />
-    )}
+    {footer === "minimal" && <FooterMinimal />}
     <Modal
       id="talk"
       label="Say hello"

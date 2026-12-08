@@ -8,14 +8,7 @@ import { getGalleryItems } from "@/sanity/lib/queries.ts";
 const galleryItems = await getGalleryItems();
 ---
 
-<Layout
-  title="Stuff"
-  theme="dark"
-  navOverlap
-  footer="minimal"
-  footerHint="Explore the space"
-  footerCompactHint="Explore"
->
+<Layout title="Stuff" theme="dark" navOverlap footer="minimal">
   <Section variant="fill">
     <Heading tag="h1" variant="h2" class="sr-only">
       Work Gallery: Stuff I've created.
