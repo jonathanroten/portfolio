@@ -359,7 +359,7 @@
   --background-disabled: color-mix(in lab, var(--light-100) 10%, transparent);
   --text: var(--brand-500);
   --text-2: color-mix(in lab, currentcolor 60%, transparent);
-  --text-disabled: color-mix(in lab, var(--light-100) 60%, transparent);
+  --text-disabled: color-mix(in lab, var(--light-100) 50%, transparent);
   --border: color-mix(in lab, var(--text) 20%, transparent);
   --heading-accent: var(--light-100);
 
