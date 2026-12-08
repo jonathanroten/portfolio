@@ -33,9 +33,14 @@ const config = JSON.stringify({ locale: SITE_LOCALE, options: format });
     const { locale, options } = JSON.parse(el.dataset.liveClock ?? "{}");
     const formatter = new Intl.DateTimeFormat(locale, options);
 
+    let shown = "";
+
     const tick = () => {
       const now = new Date();
-      el.textContent = formatter.format(now);
+      const text = formatter.format(now);
+      if (text === shown) return;
+      shown = text;
+      el.textContent = text;
       el.dateTime = now.toISOString();
     };
 
