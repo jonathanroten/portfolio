@@ -1,4 +1,5 @@
 import {defineField, defineType} from 'sanity'
+import {altField} from '../shared/alt-field'
 
 export const caseStudyImage = defineType({
   name: 'caseStudyImage',
@@ -6,14 +7,7 @@ export const caseStudyImage = defineType({
   type: 'image',
   options: {hotspot: true},
   fields: [
-    defineField({
-      name: 'alt',
-      title: 'Alternative Text',
-      type: 'string',
-      description:
-        'Describe the image for people who cannot see it. The site uses this, not the Alt Text in Media.',
-      validation: (rule) => rule.required(),
-    }),
+    altField,
     defineField({
       name: 'layout',
       type: 'string',

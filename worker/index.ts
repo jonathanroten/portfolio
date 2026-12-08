@@ -8,7 +8,7 @@ const TOKEN = "cf-turnstile-response";
 const LOCAL = new Set(["localhost", "127.0.0.1"]);
 
 const REQUIRED = ["first-name", "last-name", "email", "message"];
-const HIDDEN = new Set([TOKEN, "project", "message"]);
+const HIDDEN = new Set(["project", "message"]);
 const MAX_BODY = 64 * 1024;
 const MAX_FIELDS = 30;
 const MAX_NAME = 64;
@@ -29,6 +29,11 @@ interface Message {
   replyTo: { email: string; name: string };
 }
 
+/**
+ * Answers the contact form at /api/contact (Turnstile check, rate limit, then
+ * email) and serves gallery clips under /videos/ with byte ranges. Everything
+ * else is served by static assets. Used as the Worker's main in wrangler.jsonc.
+ */
 export default {
   async fetch(request, env): Promise<Response> {
     const url = new URL(request.url);
@@ -95,7 +100,8 @@ async function serveVideo(request: Request, env: Env): Promise<Response> {
   const head = request.method === "HEAD";
   const range = request.headers.get("Range")?.trim() ?? "";
   const [, from = "", to = ""] = RANGE.exec(range) ?? [];
-  if (!from && !to) {
+  const reversed = from !== "" && to !== "" && Number(from) > Number(to);
+  if ((!from && !to) || reversed) {
     headers.set("Cache-Control", CACHE_FOREVER);
     headers.set("Content-Length", String(size));
     return new Response(head ? null : body, { headers });
@@ -168,7 +174,7 @@ function collect(form: FormData): Map<string, string> | null {
     const value = form
       .getAll(name)
       .filter((entry): entry is string => typeof entry === "string")
-      .map((entry) => entry.trim())
+      .map((entry) => entry.replace(/\r\n/g, "\n").trim())
       .filter(Boolean)
       .join(", ");
     if (!value) continue;

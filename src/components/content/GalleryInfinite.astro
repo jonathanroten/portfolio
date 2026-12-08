@@ -141,6 +141,7 @@ const images: GalleryImage[] = items.map((item) => {
     calmEase: 60,
     keySpeed: 1.1,
     click: { distance: 8, time: 400 },
+    flick: { smoothing: 0.2, time: 100 },
     revealWait: 3000,
     priorityImages: 2,
     uploadGap,
@@ -337,7 +338,7 @@ const images: GalleryImage[] = items.map((item) => {
       halfHeight: number;
     } | null = null;
     const held = new Set<string>();
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const firstImages: {
       image: HTMLImageElement;
       index: number;
@@ -744,7 +745,7 @@ const images: GalleryImage[] = items.map((item) => {
         target.x += (dx * config.keySpeed * elapsed) / tileSize.width;
         target.y += (dy * config.keySpeed * elapsed) / tileSize.height;
       }
-      const ease = calm.matches ? config.calmEase : config.ease;
+      const ease = reduced.matches ? config.calmEase : config.ease;
       const blend = dragging ? 1 : 1 - Math.exp(-elapsed / ease);
       center.x += (target.x - center.x) * blend;
       center.y += (target.y - center.y) * blend;
@@ -780,7 +781,7 @@ const images: GalleryImage[] = items.map((item) => {
     };
 
     const loadVideo = (src: string, device: Device) => {
-      if (!video || calm.matches) return;
+      if (!video || reduced.matches) return;
       const { width, height, screen, radius } = device;
       const corners = [radius.top, radius.top, radius.bottom, radius.bottom];
       const rounded = (side: number) =>
@@ -922,8 +923,9 @@ const images: GalleryImage[] = items.map((item) => {
         }
         unfocus();
       }
-      drag.vx = drag.vx * 0.8 + (dx / elapsed) * 0.2;
-      drag.vy = drag.vy * 0.8 + (dy / elapsed) * 0.2;
+      const { smoothing } = config.flick;
+      drag.vx = drag.vx * (1 - smoothing) + (dx / elapsed) * smoothing;
+      drag.vy = drag.vy * (1 - smoothing) + (dy / elapsed) * smoothing;
       drag.x = event.clientX;
       drag.y = event.clientY;
       drag.time = event.timeStamp;
@@ -954,7 +956,10 @@ const images: GalleryImage[] = items.map((item) => {
           target.y = center.y;
           unfocus();
         } else if (image) focusOn(image);
-      } else if (!calm.matches && event.timeStamp - drag.time < 100) {
+      } else if (
+        !reduced.matches &&
+        event.timeStamp - drag.time < config.flick.time
+      ) {
         target.x -= (drag.vx * config.glide) / tileSize.width;
         target.y -= (drag.vy * config.glide) / tileSize.height;
       }
@@ -1002,7 +1007,13 @@ const images: GalleryImage[] = items.map((item) => {
       const typing =
         event.target instanceof Element &&
         event.target.closest("input, textarea, select, [contenteditable]");
-      if (typing || gallery.closest("[inert]")) return;
+      if (
+        typing ||
+        gallery.closest("[inert]") ||
+        document.querySelector("dialog[open]")
+      ) {
+        return;
+      }
       event.preventDefault();
       unfocus();
       held.add(event.key);
@@ -1218,7 +1229,6 @@ const images: GalleryImage[] = items.map((item) => {
       width: 100%;
       padding: var(--section-space-nav-overlap) var(--site-margin)
         var(--site-margin);
-      list-style: none;
     }
 
     :root:has(.gallery-infinite_wrap.is-ready) {

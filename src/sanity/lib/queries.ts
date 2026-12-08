@@ -8,6 +8,20 @@ import type {
   SITE_SETTINGS_QUERY_RESULT,
 } from "../../../sanity.types.ts";
 
+/**
+ * Wraps a fetch so a build asks Sanity once and every page shares the answer.
+ * Dev fetches fresh each time, since a long-lived server would keep serving
+ * stale content. Used by the getters below.
+ */
+const memoize = <T>(load: () => Promise<T>): (() => Promise<T>) => {
+  let request: Promise<T> | undefined;
+  return () => {
+    if (import.meta.env.DEV) return load();
+    request ??= load();
+    return request;
+  };
+};
+
 const HERO_IMAGES_QUERY = defineQuery(
   `*[_id == "homePage"][0].heroImages[defined(asset)] { asset, hotspot, crop }`,
 );
@@ -20,25 +34,19 @@ export async function getHeroImages(): Promise<
 }
 
 const GALLERY_QUERY = defineQuery(
-  `*[_id == "gallery"][0].items[defined(asset)] { alt, aspectRatio, asset, hotspot, crop, "services": services[defined(@->title)]->title, "video": video.asset->url }`,
+  `*[_id == "gallery"][0].items[defined(asset) && defined(aspectRatio)] { alt, aspectRatio, asset, hotspot, crop, "services": services[defined(@->title)]->title, "video": video.asset->url }`,
 );
 
 type GalleryItems = NonNullable<GALLERY_QUERY_RESULT>;
 
-const fetchGalleryItems = async (): Promise<GalleryItems> =>
-  (await sanityClient.fetch(GALLERY_QUERY)) ?? [];
-
-let galleryItemsRequest: Promise<GalleryItems> | undefined;
-
 /**
- * Images for the infinite gallery, in the order set in the Studio. Memoized in
- * builds like `getServices`, since Stuff and the clip route both call it.
+ * Images for the infinite gallery, in the order set in the Studio. Stuff and
+ * the clip route both call it.
  */
-export function getGalleryItems(): Promise<GalleryItems> {
-  if (import.meta.env.DEV) return fetchGalleryItems();
-  galleryItemsRequest ??= fetchGalleryItems();
-  return galleryItemsRequest;
-}
+export const getGalleryItems = memoize(
+  async (): Promise<GalleryItems> =>
+    (await sanityClient.fetch(GALLERY_QUERY)) ?? [],
+);
 
 const SERVICES_QUERY = defineQuery(
   `*[_type == "service" && defined(title)] | order(orderRank, title asc).title`,
@@ -59,32 +67,21 @@ const CASE_STUDIES_QUERY =
   approachGallery[defined(asset)] { alt, asset, hotspot, crop, "layout": coalesce(layout, "default") }
 }`);
 
-let caseStudiesRequest: Promise<CASE_STUDIES_QUERY_RESULT> | undefined;
-
 /**
  * Case studies as stored in the Studio, in its order. Read them through
- * `getCaseStudies`. Memoized in builds like `getServices`, since Home and the
- * case study pages both call it.
+ * `getCaseStudies`. Home and the case study pages both call it.
  */
-export function getCaseStudyDocuments(): Promise<CASE_STUDIES_QUERY_RESULT> {
-  if (import.meta.env.DEV) return sanityClient.fetch(CASE_STUDIES_QUERY);
-  caseStudiesRequest ??= sanityClient.fetch(CASE_STUDIES_QUERY);
-  return caseStudiesRequest;
-}
-
-let servicesRequest: Promise<string[]> | undefined;
+export const getCaseStudyDocuments = memoize(
+  (): Promise<CASE_STUDIES_QUERY_RESULT> =>
+    sanityClient.fetch(CASE_STUDIES_QUERY),
+);
 
 /**
- * Titles of every service, in Studio order. Memoized in builds: the footer
- * calls this on every page of the static build, so it only hits Sanity once.
- * Not memoized in dev, where a long-lived server would keep serving stale
- * services.
+ * Titles of every service, in Studio order. The footer calls it on every page.
  */
-export function getServices(): Promise<string[]> {
-  if (import.meta.env.DEV) return sanityClient.fetch(SERVICES_QUERY);
-  servicesRequest ??= sanityClient.fetch(SERVICES_QUERY);
-  return servicesRequest;
-}
+export const getServices = memoize(
+  (): Promise<string[]> => sanityClient.fetch(SERVICES_QUERY),
+);
 
 type SiteSettingsResult = NonNullable<SITE_SETTINGS_QUERY_RESULT>;
 
@@ -111,18 +108,11 @@ const fetchSiteSettings = async (): Promise<SiteSettings> => {
   };
 };
 
-let siteSettingsRequest: Promise<SiteSettings> | undefined;
-
 /**
- * Site Settings, with empty lists when the document or a field is missing.
- * Memoized in builds like `getServices`, since the nav and page head call it on
- * every page.
+ * Site Settings, with empty lists when the document or a field is missing. The
+ * nav and page head call it on every page.
  */
-export function getSiteSettings(): Promise<SiteSettings> {
-  if (import.meta.env.DEV) return fetchSiteSettings();
-  siteSettingsRequest ??= fetchSiteSettings();
-  return siteSettingsRequest;
-}
+export const getSiteSettings = memoize(fetchSiteSettings);
 
 /** The Home description, for the hero and the mobile menu. */
 export type Description = {
@@ -150,14 +140,5 @@ const fetchDescription = async (): Promise<Description> => {
   };
 };
 
-let descriptionRequest: Promise<Description> | undefined;
-
-/**
- * The Home description. Memoized in builds like `getServices`, since the nav
- * calls it on every page.
- */
-export function getDescription(): Promise<Description> {
-  if (import.meta.env.DEV) return fetchDescription();
-  descriptionRequest ??= fetchDescription();
-  return descriptionRequest;
-}
+/** The Home description. The nav calls it on every page. */
+export const getDescription = memoize(fetchDescription);

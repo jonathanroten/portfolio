@@ -360,7 +360,7 @@ export type HERO_IMAGES_QUERY_RESULT = Array<{
 
 // Source: ../src/sanity/lib/queries.ts
 // Variable: GALLERY_QUERY
-// Query: *[_id == "gallery"][0].items[defined(asset)] { alt, aspectRatio, asset, hotspot, crop, "services": services[defined(@->title)]->title, "video": video.asset->url }
+// Query: *[_id == "gallery"][0].items[defined(asset) && defined(aspectRatio)] { alt, aspectRatio, asset, hotspot, crop, "services": services[defined(@->title)]->title, "video": video.asset->url }
 export type GALLERY_QUERY_RESULT = Array<{
   alt: string;
   aspectRatio: "1:1" | "16:9" | "3:4";
@@ -447,7 +447,7 @@ export type DESCRIPTION_QUERY_RESULT = Array<{
 declare global {
   interface SanityQueries {
     "*[_id == \"homePage\"][0].heroImages[defined(asset)] { asset, hotspot, crop }": | HERO_IMAGES_QUERY_RESULT;
-    "*[_id == \"gallery\"][0].items[defined(asset)] { alt, aspectRatio, asset, hotspot, crop, \"services\": services[defined(@->title)]->title, \"video\": video.asset->url }": | GALLERY_QUERY_RESULT;
+    "*[_id == \"gallery\"][0].items[defined(asset) && defined(aspectRatio)] { alt, aspectRatio, asset, hotspot, crop, \"services\": services[defined(@->title)]->title, \"video\": video.asset->url }": | GALLERY_QUERY_RESULT;
     "*[_type == \"service\" && defined(title)] | order(orderRank, title asc).title": | SERVICES_QUERY_RESULT;
     "*[_type == \"caseStudy\" && defined(slug.current)] | order(orderRank, title asc) {\n  title,\n  \"slug\": slug.current,\n  \"services\": services[defined(@->title)]->title,\n  description,\n  featureGallery[defined(asset)] { alt, asset, hotspot, crop, \"layout\": coalesce(layout, \"default\") },\n  engagement,\n  \"heroImage\": select(defined(heroImage.asset) => heroImage { alt, asset, hotspot, crop }, null),\n  brief,\n  briefGallery[defined(asset)] { alt, asset, hotspot, crop, \"layout\": coalesce(layout, \"default\") },\n  approach,\n  approachGallery[defined(asset)] { alt, asset, hotspot, crop, \"layout\": coalesce(layout, \"default\") }\n}": | CASE_STUDIES_QUERY_RESULT;
     "*[_id == \"siteSettings\"][0] {\n  \"navigation\": navigation[defined(label) && defined(href)] { label, href },\n  \"socialLinks\": socialLinks[defined(label) && defined(url)] { label, url },\n  seoDescription\n}": | SITE_SETTINGS_QUERY_RESULT;

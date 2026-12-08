@@ -44,7 +44,6 @@
   --focus-width: 0.125rem;
   --focus-offset: 0.1827rem;
   --focus-offset-inner: calc(var(--focus-width) * -1);
-  --link-border-gap: 0.4em;
 
   /* Motion primitives */
   --duration-1: 100ms;
@@ -72,6 +71,9 @@
   --open-ease: var(--ease-standard);
   --open-ease-smooth: var(--ease-out);
   --close-duration-smooth: calc(var(--open-duration-slower) * 0.4);
+  --open-reveal-duration: var(--duration-5);
+  --open-reveal-ease: var(--ease-out-soft);
+  --open-reveal-stagger: var(--duration-1);
   --close-ease-smooth: var(--ease-in-out);
 
   /* Page motion */
@@ -85,11 +87,11 @@
   --page-curtain-cover: var(--page-duration);
   --page-curtain-hold: var(--page-stagger);
   --page-curtain-lift: var(--page-duration-slow);
-  --page-reveal: calc(var(--page-curtain-cover) + var(--page-curtain-hold) + var(--page-curtain-lift) / 2 + var(--page-stagger));
+  --page-reveal-delay: calc(var(--page-curtain-cover) + var(--page-curtain-hold) + var(--page-curtain-lift) / 2 + var(--page-stagger));
   @media not ((hover: hover) and (pointer: fine)) {
-    --page-reveal: calc(var(--page-curtain-cover) + var(--page-curtain-hold));
+    --page-reveal-delay: calc(var(--page-curtain-cover) + var(--page-curtain-hold));
   }
-  --page-load-reveal: var(--page-stagger);
+  --page-load-reveal-delay: var(--page-stagger);
   --page-reveal-duration: var(--duration-7);
   --page-reveal-opacity: 0.001;
   --page-intro-delay: var(--duration-3);
@@ -98,7 +100,7 @@
   --page-intro-hold: var(--duration-7);
   --page-intro-exit: calc(var(--page-intro-delay) + var(--page-intro-flip) + var(--page-intro-hold));
   --page-intro-exit-duration: var(--page-duration);
-  --page-intro-reveal: calc(var(--page-intro-exit) + var(--page-intro-exit-duration));
+  --page-intro-reveal-delay: calc(var(--page-intro-exit) + var(--page-intro-exit-duration));
 
   /* Radius */
   --radius-xsmall: 0.25rem;
@@ -179,9 +181,6 @@
   --h4-min: 22;
   --h4-max: 28;
   --h4-line-height: var(--line-height-xlarge);
-  @media (width >= 48rem) {
-    --h4-line-height: var(--line-height-large);
-  }
   --h4-letter-spacing: var(--letter-spacing-wide);
   --h4-text-transform: none;
   --h4-margin-top: var(--space-6);
@@ -262,9 +261,6 @@
   --site-width: calc(100% - var(--site-margin) * 2);
 
   --gallery-gap: var(--space-3);
-  @media (width >= 48rem) {
-    --gallery-gap: var(--space-1);
-  }
 
   /* Spacing */
   --space-1: clamp(var(--space-1-min) / 16 * 1rem, ((var(--space-1-min) - ((var(--space-1-max) - var(--space-1-min)) / (var(--viewport-max) - var(--viewport-min)) * var(--viewport-min))) / 16 * 1rem + ((var(--space-1-max) - var(--space-1-min)) / (var(--viewport-max) - var(--viewport-min))) * 100vw), var(--space-1-max) / 16 * 1rem);
@@ -304,6 +300,11 @@
   --section-space-nav-overlap: clamp(var(--section-space-nav-overlap-min) / 16 * 1rem, ((var(--section-space-nav-overlap-min) - ((var(--section-space-nav-overlap-max) - var(--section-space-nav-overlap-min)) / (var(--viewport-max) - var(--viewport-min)) * var(--viewport-min))) / 16 * 1rem + ((var(--section-space-nav-overlap-max) - var(--section-space-nav-overlap-min)) / (var(--viewport-max) - var(--viewport-min))) * 100vw), var(--section-space-nav-overlap-max) / 16 * 1rem);
   --section-space-nav-overlap-min: 160;
   --section-space-nav-overlap-max: 224;
+
+  @media (width >= 48rem) {
+    --h4-line-height: var(--line-height-large);
+    --gallery-gap: var(--space-1);
+  }
 }
 
 /* Color themes */

@@ -91,7 +91,7 @@ const { render = true } = Astro.props;
           heading="Profile"
           variant="stacked"
           items={[
-            { label: "Favorite Food: Mom's Mac + Cheese" },
+            { label: "Favorite Food: Mom’s Mac + Cheese" },
             { label: "Childhood Hero: Mugsy Bogues" },
             { label: "Go-To Karaoke: Kiss From A Rose" },
           ]}
@@ -178,7 +178,8 @@ const { render = true } = Astro.props;
         --button-text-hover var(--_theme-timing),
         --button-2-background var(--_theme-timing),
         --button-2-background-hover var(--_theme-timing),
-        --button-2-text-hover var(--_theme-timing);
+        --button-2-text-hover var(--_theme-timing),
+        --cursor var(--_theme-timing);
     }
 
     :root[data-theme-fading] {
@@ -190,7 +191,7 @@ const { render = true } = Astro.props;
     }
   }
 
-  /* Theme tokens registered so the theme swap can fade */
+  /* Theme fade */
   @property --background {
     syntax: "<color>";
     inherits: true;
@@ -251,21 +252,26 @@ const { render = true } = Astro.props;
     inherits: true;
     initial-value: transparent;
   }
+  @property --cursor {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: transparent;
+  }
 </style>
 
 <script>
   const root = document.documentElement;
   const logo = document.querySelector<HTMLElement>(".footer_logo");
   const theme = [...root.classList].find((name) => name.startsWith("theme-"));
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
   if (logo && theme !== "theme-brand") {
     let reached = false;
 
     const apply = () => {
-      const active = reached && !reduce.matches;
+      const active = reached && !reduced.matches;
       if (root.classList.contains("theme-brand") === active) return;
-      if ("themeFade" in root.dataset && !reduce.matches) {
+      if ("themeFade" in root.dataset && !reduced.matches) {
         root.dataset.themeFading = "";
       }
       if (theme) root.classList.toggle(theme, !active);
@@ -278,7 +284,8 @@ const { render = true } = Astro.props;
       }
     });
 
-    new IntersectionObserver(([entry]) => {
+    new IntersectionObserver((entries) => {
+      const entry = entries[entries.length - 1];
       reached = entry.isIntersecting || entry.boundingClientRect.top < 0;
       apply();
       if (!("themeFade" in root.dataset)) {
@@ -288,6 +295,6 @@ const { render = true } = Astro.props;
       }
     }).observe(logo);
 
-    reduce.addEventListener("change", apply);
+    reduced.addEventListener("change", apply);
   }
 </script>

@@ -11,6 +11,7 @@ export default defineConfig({
     sanity({
       projectId: "fk2vli4s",
       dataset: "production",
+      apiVersion: "2026-12-01",
       useCdn: false,
     }),
     sitemap({

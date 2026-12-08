@@ -4,25 +4,16 @@ import { SITE_LOCALE } from "@/consts.ts";
 interface Props {
   /** Set to `false` to omit the component. */
   render?: boolean;
-  /** BCP 47 locale. Defaults to `SITE_LOCALE`. */
-  locale?: string;
-  /** IANA time zone. Defaults to the visitor's time zone. */
-  timeZone?: string;
   /** `Intl.DateTimeFormat` options. Defaults to hour and minute. */
   format?: Intl.DateTimeFormatOptions;
 }
 
-const {
-  render = true,
-  locale = SITE_LOCALE,
-  timeZone,
-  format = { hour: "numeric", minute: "2-digit" },
-} = Astro.props;
+const { render = true, format = { hour: "numeric", minute: "2-digit" } } =
+  Astro.props;
 
-const options = { ...format, timeZone };
 const now = new Date();
-const formatted = new Intl.DateTimeFormat(locale, options).format(now);
-const config = JSON.stringify({ locale, options });
+const formatted = new Intl.DateTimeFormat(SITE_LOCALE, format).format(now);
+const config = JSON.stringify({ locale: SITE_LOCALE, options: format });
 ---
 
 {render && (
@@ -42,9 +33,14 @@ const config = JSON.stringify({ locale, options });
     const { locale, options } = JSON.parse(el.dataset.liveClock ?? "{}");
     const formatter = new Intl.DateTimeFormat(locale, options);
 
+    let shown = "";
+
     const tick = () => {
       const now = new Date();
-      el.textContent = formatter.format(now);
+      const text = formatter.format(now);
+      if (text === shown) return;
+      shown = text;
+      el.textContent = text;
       el.dateTime = now.toISOString();
     };
 
