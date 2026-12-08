@@ -8,7 +8,7 @@ const TOKEN = "cf-turnstile-response";
 const LOCAL = new Set(["localhost", "127.0.0.1"]);
 
 const REQUIRED = ["first-name", "last-name", "email", "message"];
-const HIDDEN = new Set([TOKEN, "project", "message"]);
+const HIDDEN = new Set(["project", "message"]);
 const MAX_BODY = 64 * 1024;
 const MAX_FIELDS = 30;
 const MAX_NAME = 64;
