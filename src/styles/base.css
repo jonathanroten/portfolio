@@ -44,7 +44,6 @@
   --focus-width: 0.125rem;
   --focus-offset: 0.1827rem;
   --focus-offset-inner: calc(var(--focus-width) * -1);
-  --link-border-gap: 0.4em;
 
   /* Motion primitives */
   --duration-1: 100ms;
