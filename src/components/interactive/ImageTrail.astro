@@ -169,6 +169,7 @@ const sizes = [
       "[data-trail-toggle]",
     );
     let playing = !reduced.matches;
+    let choice: boolean | null = null;
     let inView = false;
     const places = items.map(() => ({ x: 0, y: 0, order: 0 }));
     const drifts = items.map(() => ({ x: 0, y: 0 }));
@@ -672,10 +673,13 @@ const sizes = [
     trailQuery.addEventListener("change", scheduleApply);
     reduced.addEventListener("change", () => {
       endIntro();
-      playing = !reduced.matches;
+      playing = !reduced.matches && (choice ?? true);
       if (currentFlip !== null) run(currentFlip);
     });
-    toggle?.addEventListener("click", () => setPlaying(!playing));
+    toggle?.addEventListener("click", () => {
+      choice = !playing;
+      setPlaying(choice);
+    });
 
     if (trail.hasAttribute("data-trail-intro")) {
       let replayHref = "";
