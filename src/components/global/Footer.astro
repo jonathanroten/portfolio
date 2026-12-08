@@ -178,7 +178,8 @@ const { render = true } = Astro.props;
         --button-text-hover var(--_theme-timing),
         --button-2-background var(--_theme-timing),
         --button-2-background-hover var(--_theme-timing),
-        --button-2-text-hover var(--_theme-timing);
+        --button-2-text-hover var(--_theme-timing),
+        --cursor var(--_theme-timing);
     }
 
     :root[data-theme-fading] {
@@ -247,6 +248,11 @@ const { render = true } = Astro.props;
     initial-value: transparent;
   }
   @property --button-2-text-hover {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: transparent;
+  }
+  @property --cursor {
     syntax: "<color>";
     inherits: true;
     initial-value: transparent;
