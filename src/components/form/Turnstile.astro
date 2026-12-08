@@ -62,17 +62,42 @@ const siteKey = import.meta.env.DEV
 
       const turnstile = await load();
       const scheme = getComputedStyle(wrap).colorScheme;
+      let token = false;
+      let held = false;
       const id = turnstile?.render(wrap, {
         sitekey: wrap.dataset.sitekey,
         action: form?.getAttribute("name") ?? undefined,
         appearance: "interaction-only",
         size: "flexible",
         theme: scheme === "dark" || scheme === "light" ? scheme : "auto",
+        callback: () => {
+          token = true;
+          if (!held) return;
+          held = false;
+          form?.requestSubmit();
+        },
+        "expired-callback": () => {
+          token = false;
+        },
       });
-      if (!turnstile || !id || !status) return;
+      if (!turnstile || !id) return;
 
+      form?.addEventListener(
+        "submit",
+        (event) => {
+          if (token || !form.checkValidity()) return;
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          held = true;
+        },
+        { capture: true },
+      );
+
+      if (!status) return;
       new MutationObserver(() => {
-        if (status.dataset.state === "failed") turnstile.reset(id);
+        if (status.dataset.state !== "failed") return;
+        token = false;
+        turnstile.reset(id);
       }).observe(status, { attributeFilter: ["data-state"] });
     });
 
