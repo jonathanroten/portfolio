@@ -39,11 +39,11 @@ export function widestAccentWord(
   for (const { text, highlight } of runs) {
     const { font, scale, tracking } = highlight ? faces.highlight : faces.text;
     for (const char of highlight ? text.toUpperCase() : text) {
-      if (char !== " " && /\s/.test(char)) {
+      if (char !== "\u00A0" && /\s/.test(char)) {
         word = 0;
         continue;
       }
-      const [glyph] = font.glyphsForString(char === " " ? " " : char);
+      const [glyph] = font.glyphsForString(char === "\u00A0" ? " " : char);
       word += (glyph.advanceWidth / font.unitsPerEm + tracking) * scale;
       widest = Math.max(widest, word);
     }
