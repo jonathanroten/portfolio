@@ -7,7 +7,7 @@ export const service = defineType({
   title: 'Service',
   type: 'document',
   description:
-    'A service you offer. Case studies and the site footer reference these, so renaming one here updates it everywhere.',
+    'Shown in case studies and the site footer. Renaming one here updates it everywhere.',
   fields: [
     orderRankField({type: 'service'}),
     defineField({
