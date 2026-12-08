@@ -28,6 +28,7 @@ type Tag =
     })
   | (HTMLAttributes<"span"> & {
       element: "span";
+      /** Button type. */
       variant?: "main" | "link";
       type?: never;
       disabled?: never;
