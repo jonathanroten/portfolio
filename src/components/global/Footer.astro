@@ -284,7 +284,8 @@ const { render = true } = Astro.props;
       }
     });
 
-    new IntersectionObserver(([entry]) => {
+    new IntersectionObserver((entries) => {
+      const entry = entries[entries.length - 1];
       reached = entry.isIntersecting || entry.boundingClientRect.top < 0;
       apply();
       if (!("themeFade" in root.dataset)) {
