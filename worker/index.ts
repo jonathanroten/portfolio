@@ -29,6 +29,11 @@ interface Message {
   replyTo: { email: string; name: string };
 }
 
+/**
+ * Answers the contact form at /api/contact (Turnstile check, rate limit, then
+ * email) and serves gallery clips under /videos/ with byte ranges. Everything
+ * else is served by static assets. Used as the Worker's main in wrangler.jsonc.
+ */
 export default {
   async fetch(request, env): Promise<Response> {
     const url = new URL(request.url);
