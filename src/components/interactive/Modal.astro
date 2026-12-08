@@ -242,12 +242,14 @@ if (import.meta.env.DEV && render && content && !id) {
 
           @media (prefers-reduced-motion: no-preference) {
             &[open] [data-modal-reveal] {
-              animation: page-reveal var(--duration-5) var(--ease-out-soft)
-                var(--open-duration) both;
+              animation: page-reveal var(--open-reveal-duration)
+                var(--open-reveal-ease) var(--open-duration) both;
             }
 
             &[open] [data-modal-reveal="1"] {
-              animation-delay: calc(var(--open-duration) + var(--duration-1));
+              animation-delay: calc(
+                var(--open-duration) + var(--open-reveal-stagger)
+              );
             }
           }
 

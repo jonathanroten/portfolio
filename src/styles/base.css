@@ -71,6 +71,9 @@
   --open-ease: var(--ease-standard);
   --open-ease-smooth: var(--ease-out);
   --close-duration-smooth: calc(var(--open-duration-slower) * 0.4);
+  --open-reveal-duration: var(--duration-5);
+  --open-reveal-ease: var(--ease-out-soft);
+  --open-reveal-stagger: var(--duration-1);
   --close-ease-smooth: var(--ease-in-out);
 
   /* Page motion */
