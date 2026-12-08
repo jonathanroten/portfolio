@@ -365,6 +365,17 @@ const { render = true, navOverlap = false } = Astro.props;
           var(--site-margin) + (100dvh - 100svh),
           var(--space-6)
         );
+      & > * {
+        @media (prefers-reduced-motion: no-preference) {
+          .nav_wrap.open & {
+            animation: page-reveal var(--duration-5) var(--ease-out-soft)
+              var(--open-duration) both;
+          }
+          .nav_wrap.open &:not(.nav_links) {
+            animation-delay: calc(var(--open-duration) + var(--duration-1));
+          }
+        }
+      }
     }
 
     .nav_links {
