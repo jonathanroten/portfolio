@@ -239,8 +239,8 @@ const { render = true, navOverlap = false } = Astro.props;
       &.nav-overlap {
         position: fixed;
         inset-inline: 0;
-        & ~ main .section.full-height {
-          min-height: 100svh;
+        & ~ main {
+          --full-height: 100svh;
         }
       }
       &.open {

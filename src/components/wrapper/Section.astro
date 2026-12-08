@@ -34,6 +34,8 @@ interface Props extends HTMLAttributes<"section"> {
   gap?: ContainerGap;
   /** Content alignment. */
   align?: "start" | "center" | "end";
+  /** Fill the viewport height. */
+  fullHeight?: boolean;
   /** Inner container classes. */
   containerClass?: string;
   /** Inner container attributes. */
@@ -48,6 +50,7 @@ const {
   paddingBottom = variant === "fill" ? "none" : "medium",
   gap = "8",
   align,
+  fullHeight = false,
   containerClass,
   containerAttrs = {},
   class: className,
@@ -76,7 +79,7 @@ const background = await slotContent(Astro.slots, "background");
       "section",
       padClass("top", paddingTop),
       padClass("bottom", paddingBottom),
-      variant === "fill" && "full-height",
+      (fullHeight || variant === "fill") && "full-height",
       variant !== "default" && variant,
       theme !== "inherit" && `theme-${theme}`,
       align && `alignment-${align}`,
