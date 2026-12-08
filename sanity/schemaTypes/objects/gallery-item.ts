@@ -38,6 +38,12 @@ const clipLimit = 25 * 1024 * 1024
 /** The clip size the Video field asks for, so clips start quickly. */
 const clipTarget = 3 * 1000 * 1000
 
+/** `clipLimit` as the Studio writes it. */
+const clipLimitText = `${clipLimit / 1024 / 1024} MiB`
+
+/** `clipTarget` as the Studio writes it. */
+const clipTargetText = `${clipTarget / 1000 / 1000} MB`
+
 type ClipAsset = {size: number; url: string}
 
 type ClipFrame = {width: number; height: number}
@@ -113,7 +119,7 @@ const stillSizes = aspectRatios
 
 const clipRequirements = aspectRatios
   .flatMap(({clip}) =>
-    clip ? [`${clip.width} × ${clip.height} MP4 (H.264), no sound, under 3 MB.`] : [],
+    clip ? [`${clip.width} × ${clip.height} MP4 (H.264), no sound, under ${clipTargetText}.`] : [],
   )
   .join(' ')
 
@@ -173,7 +179,7 @@ export const galleryItem = defineType({
           const ref = clip?.asset?._ref
           const asset = ref ? await clipAsset(ref, context) : null
           return asset && asset.size > clipLimit
-            ? "Over Cloudflare's 25 MiB file limit, so the site can't deploy. Export a smaller clip."
+            ? `Over Cloudflare's ${clipLimitText} file limit, so the site can't deploy. Export a smaller clip.`
             : true
         }),
         rule
@@ -182,10 +188,10 @@ export const galleryItem = defineType({
             if (!ref) return true
             const asset = await clipAsset(ref, context)
             if (!asset) {
-              return "Couldn't check this clip's size. Make sure it's under 25 MiB, or the site can't deploy."
+              return `Couldn't check this clip's size. Make sure it's under ${clipLimitText}, or the site can't deploy.`
             }
             return asset.size > clipTarget
-              ? 'Over 3 MB. Aim for under 3 MB so the clip starts quickly.'
+              ? `Over ${clipTargetText}. Aim for under ${clipTargetText} so the clip starts quickly.`
               : true
           })
           .warning(),
