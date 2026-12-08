@@ -141,6 +141,7 @@ const images: GalleryImage[] = items.map((item) => {
     calmEase: 60,
     keySpeed: 1.1,
     click: { distance: 8, time: 400 },
+    flick: { smoothing: 0.2, time: 100 },
     revealWait: 3000,
     priorityImages: 2,
     uploadGap,
@@ -922,8 +923,9 @@ const images: GalleryImage[] = items.map((item) => {
         }
         unfocus();
       }
-      drag.vx = drag.vx * 0.8 + (dx / elapsed) * 0.2;
-      drag.vy = drag.vy * 0.8 + (dy / elapsed) * 0.2;
+      const { smoothing } = config.flick;
+      drag.vx = drag.vx * (1 - smoothing) + (dx / elapsed) * smoothing;
+      drag.vy = drag.vy * (1 - smoothing) + (dy / elapsed) * smoothing;
       drag.x = event.clientX;
       drag.y = event.clientY;
       drag.time = event.timeStamp;
@@ -954,7 +956,10 @@ const images: GalleryImage[] = items.map((item) => {
           target.y = center.y;
           unfocus();
         } else if (image) focusOn(image);
-      } else if (!reduced.matches && event.timeStamp - drag.time < 100) {
+      } else if (
+        !reduced.matches &&
+        event.timeStamp - drag.time < config.flick.time
+      ) {
         target.x -= (drag.vx * config.glide) / tileSize.width;
         target.y -= (drag.vy * config.glide) / tileSize.height;
       }
