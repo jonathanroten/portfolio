@@ -156,6 +156,7 @@ if (import.meta.env.DEV && render && content && !id) {
       --_ease: var(--open-ease);
       --_leaving: calc(var(--_duration) * 0.7);
       --_leaving-ease: var(--_ease);
+      --_fill: var(--_duration) var(--_ease);
       --_from: 0 2rem;
       --_body: 0 0;
       --_backdrop: var(--backdrop);
@@ -234,9 +235,21 @@ if (import.meta.env.DEV && render && content && !id) {
 
         @media (width < 48rem) {
           --_panel: 100%;
+          --_fill: var(--open-duration-slow) var(--ease-in-out);
           --_from: 0 0;
           --_backdrop: transparent;
           --_gutter: var(--site-margin);
+
+          @media (prefers-reduced-motion: no-preference) {
+            &[open] [data-modal-reveal] {
+              animation: page-reveal var(--duration-5) var(--ease-out-soft)
+                var(--open-duration) both;
+            }
+
+            &[open] [data-modal-reveal="1"] {
+              animation-delay: calc(var(--open-duration) + var(--duration-1));
+            }
+          }
 
           & .modal_close {
             top: calc(var(--nav-total-height) / 2);
@@ -290,7 +303,7 @@ if (import.meta.env.DEV && render && content && !id) {
         opacity: 1;
         translate: 0 0;
         transition:
-          opacity var(--_duration) var(--_ease),
+          opacity var(--_fill),
           translate var(--_duration) var(--_ease);
       }
 
