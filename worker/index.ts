@@ -174,7 +174,7 @@ function collect(form: FormData): Map<string, string> | null {
     const value = form
       .getAll(name)
       .filter((entry): entry is string => typeof entry === "string")
-      .map((entry) => entry.trim())
+      .map((entry) => entry.replace(/\r\n/g, "\n").trim())
       .filter(Boolean)
       .join(", ");
     if (!value) continue;
