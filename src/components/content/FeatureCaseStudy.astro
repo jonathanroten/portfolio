@@ -82,7 +82,7 @@ const items = (caseStudies ?? []).map((caseStudy) => ({
                   </Heading>
                 )}
                 {(caseStudy.services.length || caseStudy.description) && (
-                  <div class="feature-case-study_content">
+                  <div>
                     {!!caseStudy.services.length && (
                       <>
                         <Heading tag="h3" variant="h5" class="margin-bottom-3">
@@ -183,7 +183,6 @@ const items = (caseStudies ?? []).map((caseStudy) => ({
       .feature-case-study_gallery {
         display: flex;
         flex-direction: column;
-        gap: var(--space-1);
       }
       .feature-case-study_action {
         padding-top: var(--gallery-gap);

@@ -103,7 +103,7 @@ if (import.meta.env.DEV && render) {
           <Fragment set:html={heading} />
         </Heading>
       </div>
-      <div class="footer-item_content margin-trim">
+      <div class="margin-trim">
         {hasText && (
           <Paragraph>
             <Fragment set:html={text} />
@@ -157,7 +157,6 @@ if (import.meta.env.DEV && render) {
 
     .footer-item_list {
       max-width: var(--_mw, none);
-      list-style: none;
       .stacked & {
         flex-direction: column;
         flex-wrap: nowrap;
