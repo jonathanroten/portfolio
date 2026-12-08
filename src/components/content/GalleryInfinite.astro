@@ -1007,7 +1007,13 @@ const images: GalleryImage[] = items.map((item) => {
       const typing =
         event.target instanceof Element &&
         event.target.closest("input, textarea, select, [contenteditable]");
-      if (typing || gallery.closest("[inert]")) return;
+      if (
+        typing ||
+        gallery.closest("[inert]") ||
+        document.querySelector("dialog[open]")
+      ) {
+        return;
+      }
       event.preventDefault();
       unfocus();
       held.add(event.key);
