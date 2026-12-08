@@ -152,9 +152,7 @@ const sizes = [
     const total = items.length;
 
     const trailQuery = window.matchMedia(trail.dataset.trailQuery ?? "not all");
-    const reducedMotionQuery = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    );
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     const pointer = { x: 0, y: 0 };
     const last = { x: 0, y: 0 };
@@ -170,7 +168,7 @@ const sizes = [
     const toggle = trail.querySelector<HTMLButtonElement>(
       "[data-trail-toggle]",
     );
-    let playing = !reducedMotionQuery.matches;
+    let playing = !reduced.matches;
     let inView = false;
     const places = items.map(() => ({ x: 0, y: 0, order: 0 }));
     const drifts = items.map(() => ({ x: 0, y: 0 }));
@@ -399,7 +397,7 @@ const sizes = [
       const rect = trail.getBoundingClientRect();
       const centerX = rect.left + rect.width / 2;
       const centerY = rect.top + rect.height / 2;
-      const drift = reducedMotionQuery.matches ? 0 : config.motion.drift;
+      const drift = reduced.matches ? 0 : config.motion.drift;
       const keep = 1 - config.motion.friction;
       for (const { x, y, age } of points) {
         const item = items[index];
@@ -672,9 +670,9 @@ const sizes = [
     };
 
     trailQuery.addEventListener("change", scheduleApply);
-    reducedMotionQuery.addEventListener("change", () => {
+    reduced.addEventListener("change", () => {
       endIntro();
-      playing = !reducedMotionQuery.matches;
+      playing = !reduced.matches;
       if (currentFlip !== null) run(currentFlip);
     });
     toggle?.addEventListener("click", () => setPlaying(!playing));
@@ -694,7 +692,7 @@ const sizes = [
           event.shiftKey ||
           event.altKey ||
           !trailQuery.matches ||
-          reducedMotionQuery.matches
+          reduced.matches
         ) {
           return;
         }

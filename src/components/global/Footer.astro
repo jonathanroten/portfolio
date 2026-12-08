@@ -257,15 +257,15 @@ const { render = true } = Astro.props;
   const root = document.documentElement;
   const logo = document.querySelector<HTMLElement>(".footer_logo");
   const theme = [...root.classList].find((name) => name.startsWith("theme-"));
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
   if (logo && theme !== "theme-brand") {
     let reached = false;
 
     const apply = () => {
-      const active = reached && !reduce.matches;
+      const active = reached && !reduced.matches;
       if (root.classList.contains("theme-brand") === active) return;
-      if ("themeFade" in root.dataset && !reduce.matches) {
+      if ("themeFade" in root.dataset && !reduced.matches) {
         root.dataset.themeFading = "";
       }
       if (theme) root.classList.toggle(theme, !active);
@@ -288,6 +288,6 @@ const { render = true } = Astro.props;
       }
     }).observe(logo);
 
-    reduce.addEventListener("change", apply);
+    reduced.addEventListener("change", apply);
   }
 </script>

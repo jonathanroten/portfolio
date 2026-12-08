@@ -34,7 +34,7 @@ const { render = true, class: className, ...rest } = Astro.props;
   if (cursor && dot && tag && labelBox && corners) {
     const root = document.documentElement;
     const fine = matchMedia("(hover: hover) and (pointer: fine)");
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const nativeCursor = "[data-cursor-native], input, textarea";
     const lockable =
       '[data-cursor=""], :is(a[href], button:not(:disabled), summary, [role=button]):not([data-cursor], [data-cursor-free], [aria-current="page"])';
@@ -136,7 +136,7 @@ const { render = true, class: className, ...rest } = Astro.props;
     };
 
     const follow = () => {
-      if (reduce.matches) return snap();
+      if (reduced.matches) return snap();
       if (frame) return;
       lastTime = performance.now();
       frame = requestAnimationFrame(step);
@@ -210,7 +210,7 @@ const { render = true, class: className, ...rest } = Astro.props;
       if (marked && label) {
         const shown = cursor.classList.contains("is-labelled");
         tag.classList.toggle("is-disabled", state === "disabled");
-        const canRoll = shown && !reduce.matches;
+        const canRoll = shown && !reduced.matches;
         if (canRoll && current && current !== marked) {
           const later =
             current.compareDocumentPosition(marked) &
