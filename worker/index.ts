@@ -100,7 +100,8 @@ async function serveVideo(request: Request, env: Env): Promise<Response> {
   const head = request.method === "HEAD";
   const range = request.headers.get("Range")?.trim() ?? "";
   const [, from = "", to = ""] = RANGE.exec(range) ?? [];
-  if (!from && !to) {
+  const reversed = from !== "" && to !== "" && Number(from) > Number(to);
+  if ((!from && !to) || reversed) {
     headers.set("Cache-Control", CACHE_FOREVER);
     headers.set("Content-Length", String(size));
     return new Response(head ? null : body, { headers });
