@@ -20,7 +20,7 @@ const { render = true, caseStudies, class: className, ...rest } = Astro.props;
 
 const galleryRows = 5;
 
-const countRows = (gallery: CaseStudy["featureGallery"]) => {
+const firstRows = (gallery: CaseStudy["featureGallery"]) => {
   const rows: CaseStudy["featureGallery"][] = [];
   for (const image of gallery) {
     const lastRow = rows.at(-1);
@@ -33,7 +33,7 @@ const countRows = (gallery: CaseStudy["featureGallery"]) => {
 
 const items = (caseStudies ?? []).map((caseStudy) => ({
   ...caseStudy,
-  featureGallery: countRows(caseStudy.featureGallery),
+  featureGallery: firstRows(caseStudy.featureGallery),
 }));
 ---
 
