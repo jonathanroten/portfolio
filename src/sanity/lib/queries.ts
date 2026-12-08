@@ -20,7 +20,7 @@ export async function getHeroImages(): Promise<
 }
 
 const GALLERY_QUERY = defineQuery(
-  `*[_id == "gallery"][0].items[defined(asset)] { alt, aspectRatio, asset, hotspot, crop, "services": services[defined(@->title)]->title, "video": video.asset->url }`,
+  `*[_id == "gallery"][0].items[defined(asset) && defined(aspectRatio)] { alt, aspectRatio, asset, hotspot, crop, "services": services[defined(@->title)]->title, "video": video.asset->url }`,
 );
 
 type GalleryItems = NonNullable<GALLERY_QUERY_RESULT>;
