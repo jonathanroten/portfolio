@@ -27,7 +27,7 @@
     "@types/react": "^19.3.3",
     "eslint": "^10.16.0",
     "prettier": "^3.10.2",
-    "typescript": "^5.8"
+    "typescript": "^6.0"
   },
   "prettier": {
     "bracketSpacing": false,
