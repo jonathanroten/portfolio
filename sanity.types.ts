@@ -446,12 +446,12 @@ export type DESCRIPTION_QUERY_RESULT = Array<{
 // Query TypeMap
 declare global {
   interface SanityQueries {
-    "*[_id == \"homePage\"][0].heroImages[defined(asset)] { asset, hotspot, crop }": | HERO_IMAGES_QUERY_RESULT;
-    "*[_id == \"gallery\"][0].items[defined(asset) && defined(aspectRatio)] { alt, aspectRatio, asset, hotspot, crop, \"services\": services[defined(@->title)]->title, \"video\": video.asset->url }": | GALLERY_QUERY_RESULT;
-    "*[_type == \"service\" && defined(title)] | order(orderRank, title asc).title": | SERVICES_QUERY_RESULT;
-    "*[_type == \"caseStudy\" && defined(slug.current)] | order(orderRank, title asc) {\n  title,\n  \"slug\": slug.current,\n  \"services\": services[defined(@->title)]->title,\n  description,\n  featureGallery[defined(asset)] { alt, asset, hotspot, crop, \"layout\": coalesce(layout, \"default\") },\n  engagement,\n  \"heroImage\": select(defined(heroImage.asset) => heroImage { alt, asset, hotspot, crop }, null),\n  brief,\n  briefGallery[defined(asset)] { alt, asset, hotspot, crop, \"layout\": coalesce(layout, \"default\") },\n  approach,\n  approachGallery[defined(asset)] { alt, asset, hotspot, crop, \"layout\": coalesce(layout, \"default\") }\n}": | CASE_STUDIES_QUERY_RESULT;
-    "*[_id == \"siteSettings\"][0] {\n  \"navigation\": navigation[defined(label) && defined(href)] { label, href },\n  \"socialLinks\": socialLinks[defined(label) && defined(url)] { label, url },\n  seoDescription\n}": | SITE_SETTINGS_QUERY_RESULT;
-    "*[_id == \"homePage\"][0].description[0].children[defined(text)] {\n  text,\n  \"highlight\": \"highlight\" in coalesce(marks, [])\n}": | DESCRIPTION_QUERY_RESULT;
+    "*[_id == \"homePage\"][0].heroImages[defined(asset)] { asset, hotspot, crop }": HERO_IMAGES_QUERY_RESULT;
+    "*[_id == \"gallery\"][0].items[defined(asset) && defined(aspectRatio)] { alt, aspectRatio, asset, hotspot, crop, \"services\": services[defined(@->title)]->title, \"video\": video.asset->url }": GALLERY_QUERY_RESULT;
+    "*[_type == \"service\" && defined(title)] | order(orderRank, title asc).title": SERVICES_QUERY_RESULT;
+    "*[_type == \"caseStudy\" && defined(slug.current)] | order(orderRank, title asc) {\n  title,\n  \"slug\": slug.current,\n  \"services\": services[defined(@->title)]->title,\n  description,\n  featureGallery[defined(asset)] { alt, asset, hotspot, crop, \"layout\": coalesce(layout, \"default\") },\n  engagement,\n  \"heroImage\": select(defined(heroImage.asset) => heroImage { alt, asset, hotspot, crop }, null),\n  brief,\n  briefGallery[defined(asset)] { alt, asset, hotspot, crop, \"layout\": coalesce(layout, \"default\") },\n  approach,\n  approachGallery[defined(asset)] { alt, asset, hotspot, crop, \"layout\": coalesce(layout, \"default\") }\n}": CASE_STUDIES_QUERY_RESULT;
+    "*[_id == \"siteSettings\"][0] {\n  \"navigation\": navigation[defined(label) && defined(href)] { label, href },\n  \"socialLinks\": socialLinks[defined(label) && defined(url)] { label, url },\n  seoDescription\n}": SITE_SETTINGS_QUERY_RESULT;
+    "*[_id == \"homePage\"][0].description[0].children[defined(text)] {\n  text,\n  \"highlight\": \"highlight\" in coalesce(marks, [])\n}": DESCRIPTION_QUERY_RESULT;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too
