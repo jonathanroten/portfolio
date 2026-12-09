@@ -1128,12 +1128,17 @@ const images: GalleryImage[] = items.map((item) => {
       transition:
         filter var(--open-duration-slow) var(--open-ease),
         scale var(--open-duration-slower) var(--open-ease),
-        translate var(--open-duration-slower) var(--open-ease);
+        translate var(--open-duration-slower) var(--open-ease),
+        visibility var(--open-duration) var(--open-ease);
       &.is-loaded {
         opacity: 1;
       }
       &.is-focus {
         scale: var(--_focus-scale);
+      }
+      .gallery-infinite_wrap.is-seated:has(.gallery-infinite_video.is-playing)
+        &.is-focus {
+        visibility: hidden;
       }
       @media (hover: hover) {
         &.is-loaded {
