@@ -31,14 +31,22 @@
     "typescript": "^6.0.3"
   },
   "devDependencies": {
+    "@lhci/cli": "0.16.1",
     "@types/three": "^0.185.4",
+    "@typescript-eslint/parser": "8.74.0",
+    "eslint": "10.16.0",
+    "eslint-plugin-astro": "3.2.3",
+    "eslint-plugin-jsx-a11y-x": "0.2.1",
+    "postcss-html": "2.0.1",
     "prettier": "^3.10.2",
     "prettier-plugin-astro": "^1.1.2",
+    "stylelint": "18.2.0",
+    "stylelint-declaration-strict-value": "1.13.0",
     "wrangler": "^4.172.0"
   },
   "lumos": {
-    "version": "1.0.5",
-    "commit": "bbe33fd0a364801a551d69897b8c737d964ee036",
+    "version": "1.0.6",
+    "commit": "1f36727b47dd3650dfd310dc5f255f5a00ab7a92",
     "scaffolded": "2026-09-04"
   }
 }

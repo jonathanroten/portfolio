@@ -5,5 +5,7 @@ sanity.types.ts
 worker/worker-configuration.d.ts
 .agents
 .stacki
+*.stacki.json
+*.stacki.mjs
 sanity
 .playwright-mcp
