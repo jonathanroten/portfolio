@@ -1,0 +1,70 @@
+# Once a month, compares .nvmrc with Node's release schedule and opens an
+# issue when a move is due: a newer LTS is out, or this version ends within
+# six months. It changes nothing; the move goes through a branch and CI.
+name: Node LTS check
+
+on:
+  schedule:
+    - cron: "0 9 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    name: Node LTS
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Open an issue if a move is due
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          current=$(tr -d 'v \n' < .nvmrc | cut -d. -f1)
+          schedule=$(curl -fsSL https://raw.githubusercontent.com/nodejs/Release/main/schedule.json)
+
+          read -r newest newest_lts end due < <(jq -r --arg v "v$current" '
+            (now | strftime("%Y-%m-%d")) as $today
+            | (to_entries | map(select(.value.lts and .value.lts <= $today))
+              | max_by(.key | ltrimstr("v") | tonumber)) as $lts
+            | .[$v].end as $end
+            | ($lts.key | ltrimstr("v")) as $newest
+            | [$newest, $lts.value.lts, $end,
+               (($newest | tonumber) > ($v | ltrimstr("v") | tonumber)
+                or (($end | strptime("%Y-%m-%d") | mktime) - now < 183 * 86400))]
+            | @tsv' <<< "$schedule")
+
+          echo "Current: $current (ends $end). Newest LTS: $newest (since $newest_lts)."
+          if [ "$due" != "true" ]; then
+            echo "No move due."
+            exit 0
+          fi
+
+          title="Move Node to $newest LTS"
+          if gh issue list --state open --json title --jq '.[].title' | grep -qxF "$title"; then
+            echo "Issue already open: $title"
+            exit 0
+          fi
+
+          engines() {
+            [ -f "$1" ] && jq -r --arg p "node_modules/$2" '.packages[$p].engines.node // "not declared"' "$1"
+          }
+          astro=$(engines package-lock.json astro)
+          sanity=$(engines sanity/package-lock.json sanity)
+
+          gh issue create --title "$title" --body "$(cat <<EOF
+          \`.nvmrc\` is on Node $current, which reaches end of life on $end. Node $newest has been LTS since $newest_lts.
+
+          Node versions the frameworks support, from the lockfiles:
+          - Astro: \`${astro:-not installed}\`
+          - Sanity Studio: \`${sanity:-not installed}\`
+
+          Before moving:
+          - [ ] Astro and Sanity support Node $newest (their ranges above and release notes)
+          - [ ] Cloudflare Workers Builds supports Node $newest
+          - [ ] Update \`.nvmrc\` on a \`chore/\` branch; CI and the branch preview pass
+          EOF
+          )"
