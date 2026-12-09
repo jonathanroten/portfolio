@@ -20,9 +20,9 @@ import {
   websiteTitle,
 } from '../shared/gallery-item-options'
 
-/** Whether an item is a website piece with a ratio that has a screen, so can have a video. */
+/** Whether an item is a website piece with a ratio that has a website size, so can have a video. */
 const takesVideo = (item?: {aspectRatio?: string; projectType?: string}) =>
-  !!frameOf(item?.aspectRatio)?.clip && isWebsite(item?.projectType)
+  !!frameOf(item?.aspectRatio)?.website && isWebsite(item?.projectType)
 
 const deviceTitles = deviceList.map(({title}) => title).join(' or ')
 
@@ -115,13 +115,19 @@ const minSizes = aspectRatios
   .map(({value, minWidth, minHeight}) => `${value} (${minWidth} × ${minHeight})`)
   .join(', ')
 
-const stillSizes = aspectRatios
-  .flatMap(({value, still}) => (still ? [`${value} (${still.width} × ${still.height})`] : []))
+const websiteSizes = aspectRatios
+  .flatMap(({value, website}) =>
+    website ? [`${value} (${website.width} × ${website.height})`] : [],
+  )
   .join(', ')
 
 const clipRequirements = aspectRatios
-  .flatMap(({clip}) =>
-    clip ? [`${clip.width} × ${clip.height} MP4 (H.264), no sound, under ${clipTargetText}.`] : [],
+  .flatMap(({website}) =>
+    website
+      ? [
+          `${website.width} × ${website.height} MP4 (H.264), browser bar included, no sound, under ${clipTargetText}.`,
+        ]
+      : [],
   )
   .join(' ')
 
@@ -151,7 +157,7 @@ export const galleryItem = defineType({
       name: 'aspectRatio',
       title: 'Image Orientation',
       type: 'string',
-      description: `${brandTitle} minimum sizes: ${minSizes}. ${websiteTitle} size: ${stillSizes} PNG.`,
+      description: `${brandTitle} minimum sizes: ${minSizes}. ${websiteTitle} size: ${websiteSizes} PNG.`,
       options: {
         list: aspectRatios.map(({title, value}) => ({title, value})),
         layout: 'radio',
@@ -204,9 +210,9 @@ export const galleryItem = defineType({
     rule.custom<GalleryItemValue>((item) => {
       if (!item?.video?.asset) return true
       const orientation = frameOf(item.aspectRatio)
-      if (orientation && !orientation.clip) {
+      if (orientation && !orientation.website) {
         return {
-          message: `${orientation.title} has no screen, so the video never plays. Remove it.`,
+          message: `${orientation.title} can't have a video, so it never plays. Remove it.`,
           path: ['video'],
         }
       }
@@ -220,14 +226,14 @@ export const galleryItem = defineType({
       if (!still) return true
       const {frame, width, height, top, bottom, left, right} = still
       return top || bottom || left || right || Math.abs(width / height - frame.shape) > 0.001
-        ? `The video is placed on the uncropped still, so the image must be exactly ${frame.value} with no crop.`
+        ? `The video covers the uncropped still, so the image must be exactly ${frame.value} with no crop.`
         : true
     }),
     rule
       .custom<GalleryItemValue>(async (item, context) => {
         const ref = item?.video?.asset?._ref
-        const clip = frameOf(item?.aspectRatio)?.clip
-        if (!ref || !clip || context.environment !== 'studio') return true
+        const size = frameOf(item?.aspectRatio)?.website
+        if (!ref || !size || context.environment !== 'studio') return true
         const asset = await clipAsset(ref, context)
         if (!asset) return true
         const frame = await clipFrame(asset.url)
@@ -237,10 +243,10 @@ export const galleryItem = defineType({
             path: ['video'],
           }
         }
-        return frame.width === clip.width && frame.height === clip.height
+        return frame.width === size.width && frame.height === size.height
           ? true
           : {
-              message: `This clip is ${frame.width} × ${frame.height}. ${item?.aspectRatio} needs ${clip.width} × ${clip.height} to line up with the screen in the still.`,
+              message: `This clip is ${frame.width} × ${frame.height}. ${item?.aspectRatio} needs ${size.width} × ${size.height}, browser bar included.`,
               path: ['video'],
             }
       })

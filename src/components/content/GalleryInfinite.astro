@@ -121,14 +121,6 @@ const images: GalleryImage[] = items.map((item) => {
       { x: 1140, y: 830, w: 240, h: 320 },
     ],
     shapes: { wide: 16 / 9, square: 1, tall: 3 / 4 },
-    devices: {
-      wide: {
-        width: 1920,
-        height: 1080,
-        screen: { x: 0, y: 72, w: 1920, h: 1008 },
-        radius: { top: 0, bottom: 16 },
-      },
-    },
     rowStep: 2,
     tileMinRem: 56,
     tileMaxRem: 100,
@@ -161,10 +153,6 @@ const images: GalleryImage[] = items.map((item) => {
   };
 
   type Shape = keyof typeof config.shapes;
-
-  type Device = typeof config.devices.wide;
-
-  const devices: Partial<Record<Shape, Device>> = config.devices;
 
   const percent = (part: number, whole: number) => `${(part / whole) * 100}%`;
 
@@ -780,19 +768,8 @@ const images: GalleryImage[] = items.map((item) => {
       video.load();
     };
 
-    const loadVideo = (src: string, device: Device) => {
+    const loadVideo = (src: string) => {
       if (!video || reduced.matches) return;
-      const { width, height, screen, radius } = device;
-      const corners = [radius.top, radius.top, radius.bottom, radius.bottom];
-      const rounded = (side: number) =>
-        corners.map((corner) => percent(corner, side)).join(" ");
-      Object.assign(video.style, {
-        left: percent(screen.x, width),
-        top: percent(screen.y, height),
-        width: percent(screen.w, width),
-        height: percent(screen.h, height),
-        borderRadius: `${rounded(screen.w)} / ${rounded(screen.h)}`,
-      });
       video.src = src;
       video.play().catch(() => {});
       video.pause();
@@ -824,8 +801,6 @@ const images: GalleryImage[] = items.map((item) => {
       framed = image;
       relabel();
       const { services, fullSrc, video: src } = items[index];
-      const device =
-        src && itemShapes[index] === shape ? devices[shape] : undefined;
       for (const animation of focusBox?.getAnimations() ?? []) {
         animation.finish();
       }
@@ -837,7 +812,7 @@ const images: GalleryImage[] = items.map((item) => {
       stacking.set(slot, stacked);
       image.style.zIndex = String(stacked);
       image.classList.add("is-focus");
-      if (src && device) loadVideo(src, device);
+      if (src && itemShapes[index] === shape) loadVideo(src);
       seat(image);
       if (image.src !== fullSrc) {
         const full = new Image();
@@ -1153,12 +1128,17 @@ const images: GalleryImage[] = items.map((item) => {
       transition:
         filter var(--open-duration-slow) var(--open-ease),
         scale var(--open-duration-slower) var(--open-ease),
-        translate var(--open-duration-slower) var(--open-ease);
+        translate var(--open-duration-slower) var(--open-ease),
+        visibility var(--open-duration) var(--open-ease);
       &.is-loaded {
         opacity: 1;
       }
       &.is-focus {
         scale: var(--_focus-scale);
+      }
+      .gallery-infinite_wrap.is-seated:has(.gallery-infinite_video.is-playing)
+        &.is-focus {
+        visibility: hidden;
       }
       @media (hover: hover) {
         &.is-loaded {
@@ -1190,6 +1170,9 @@ const images: GalleryImage[] = items.map((item) => {
 
     .gallery-infinite_video {
       position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       object-fit: cover;
       opacity: 0;
       .gallery-infinite_wrap.is-seated &.is-playing {
