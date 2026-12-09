@@ -12,9 +12,9 @@
   },
   "dependencies": {
     "@sanity/asset-utils": "^2.3.0",
-    "@sanity/icons": "^5.2.3",
+    "@sanity/icons": "^5.4.1",
     "@sanity/orderable-document-list": "^2.0.25",
-    "@sanity/ui": "^4.3.0",
+    "@sanity/ui": "^4.4.16",
     "@sanity/vision": "^6.25.0",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
@@ -24,9 +24,9 @@
   },
   "devDependencies": {
     "@sanity/eslint-config-studio": "^7",
-    "@types/react": "^19.2.14",
-    "eslint": "^10.8.1",
-    "prettier": "^3.5",
+    "@types/react": "^19.3.3",
+    "eslint": "^10.16.0",
+    "prettier": "^3.10.2",
     "typescript": "^5.8"
   },
   "prettier": {
