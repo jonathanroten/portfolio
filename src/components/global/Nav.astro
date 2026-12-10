@@ -112,8 +112,23 @@ const { render = true, navOverlap = false } = Astro.props;
       opacity: 1;
     }
     @media (width < 48rem) {
+      .nav_wrap {
+        position: relative;
+      }
+      .nav_inner {
+        display: grid;
+        grid-template-rows: var(--nav-height);
+        justify-items: start;
+        height: auto;
+      }
       .nav_menu {
-        background-color: var(--background);
+        position: static;
+        justify-self: stretch;
+        max-height: none;
+      }
+      .nav_menu_content {
+        min-height: 0;
+        padding-inline: 0;
       }
     }
   </style>
@@ -192,6 +207,21 @@ const { render = true, navOverlap = false } = Astro.props;
       if (event.target instanceof Element) {
         settled(event.target).then(() => setOpen(false));
       }
+    });
+
+    let usedKeyboard = false;
+    document.addEventListener("keydown", () => (usedKeyboard = true));
+    document.addEventListener("pointerdown", () => (usedKeyboard = false));
+
+    document.addEventListener("modal-close", (event) => {
+      if (!(event.target instanceof Element)) return;
+      settled(event.target).then(() => {
+        const lost =
+          !document.activeElement || document.activeElement === document.body;
+        if (lost && toggle.checkVisibility()) {
+          toggle.focus({ focusVisible: usedKeyboard });
+        }
+      });
     });
 
     document.addEventListener("keydown", (event) => {
