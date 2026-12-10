@@ -209,12 +209,18 @@ const { render = true, navOverlap = false } = Astro.props;
       }
     });
 
+    let usedKeyboard = false;
+    document.addEventListener("keydown", () => (usedKeyboard = true));
+    document.addEventListener("pointerdown", () => (usedKeyboard = false));
+
     document.addEventListener("modal-close", (event) => {
       if (!(event.target instanceof Element)) return;
       settled(event.target).then(() => {
         const lost =
           !document.activeElement || document.activeElement === document.body;
-        if (lost && toggle.checkVisibility()) toggle.focus();
+        if (lost && toggle.checkVisibility()) {
+          toggle.focus({ focusVisible: usedKeyboard });
+        }
       });
     });
 
