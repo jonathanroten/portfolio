@@ -194,6 +194,15 @@ const { render = true, navOverlap = false } = Astro.props;
       }
     });
 
+    document.addEventListener("modal-close", (event) => {
+      if (!(event.target instanceof Element)) return;
+      settled(event.target).then(() => {
+        const lost =
+          !document.activeElement || document.activeElement === document.body;
+        if (lost && toggle.checkVisibility()) toggle.focus();
+      });
+    });
+
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape" && nav.classList.contains("open")) {
         setOpen(false);
