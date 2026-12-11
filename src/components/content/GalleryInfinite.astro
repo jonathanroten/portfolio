@@ -1052,6 +1052,7 @@ const images: GalleryImage[] = items.map((item) => {
   @layer components {
     .gallery-infinite_wrap {
       --_leaving: calc(var(--open-duration) * 0.5);
+      --_load-fade: var(--open-duration-slow);
       --_focus-inset-block: var(--nav-total-height);
       --_focus-inset-inline: var(--site-margin);
       position: absolute;
@@ -1063,6 +1064,10 @@ const images: GalleryImage[] = items.map((item) => {
       user-select: none;
       opacity: 0;
       pointer-events: none;
+      transition: opacity var(--_load-fade) var(--open-ease);
+      @media (prefers-reduced-motion: reduce) {
+        --_load-fade: 0s;
+      }
       &.is-revealed {
         opacity: 1;
         pointer-events: auto;
@@ -1126,6 +1131,7 @@ const images: GalleryImage[] = items.map((item) => {
       position: absolute;
       opacity: 0;
       transition:
+        opacity var(--_load-fade) var(--open-ease),
         filter var(--open-duration-slow) var(--open-ease),
         scale var(--open-duration-slower) var(--open-ease),
         translate var(--open-duration-slower) var(--open-ease),
