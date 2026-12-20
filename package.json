@@ -45,8 +45,8 @@
     "wrangler": "^4.172.0"
   },
   "lumos": {
-    "version": "1.0.6",
-    "commit": "1f36727b47dd3650dfd310dc5f255f5a00ab7a92",
+    "version": "1.0.7",
+    "commit": "537a3c27f8e2e4079cd65b54d37f57b4c6b31bfb",
     "scaffolded": "2026-09-04"
   }
 }

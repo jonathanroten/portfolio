@@ -493,6 +493,7 @@ img {
 
 button {
   background-color: transparent;
+  color: inherit;
   text-align: inherit;
   text-transform: inherit;
   padding: 0;
@@ -542,6 +543,10 @@ label {
 
 select:has(option[value=""]:checked) {
   color: color-mix(in lab, currentcolor 60%, transparent);
+}
+
+html {
+  scroll-padding-top: var(--nav-height);
 }
 
 :target {
