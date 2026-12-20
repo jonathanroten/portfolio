@@ -546,7 +546,7 @@ select:has(option[value=""]:checked) {
 }
 
 html {
-  scroll-padding-top: var(--nav-height);
+  scroll-padding-top: var(--nav-total-height);
 }
 
 :target {
